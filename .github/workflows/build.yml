@@ -85,7 +85,8 @@ jobs:
           retention-days: 3
 
   mac:
-    runs-on: macos-latest
+    # Intel-сервер: очередь короче, чем на Apple Silicon; программа всё равно универсальная (Intel + Apple Silicon)
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -155,6 +156,8 @@ jobs:
 
   release:
     needs: [windows, mac]
+    # выпуск выходит и без Mac, если Mac-серверов GitHub не дождались (Mac добавится следующей сборкой)
+    if: ${{ always() && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -166,13 +169,14 @@ jobs:
         run: |
           VER=$(tr -d ' \r\n' < VERSION); echo "VER=$VER" >> "$GITHUB_ENV"
           P="pack/Generator-Masok-$VER"
-          mkdir -p "$P/Windows" "$P/Mac" "$P/Web" files
+          mkdir -p "$P/Windows" "$P/Web" files
           cp art/windows/*.exe "$P/Windows/"
-          cp art/mac/*.dmg "$P/Mac/"
+          if ls art/mac/*.dmg >/dev/null 2>&1; then mkdir -p "$P/Mac"; cp art/mac/*.dmg "$P/Mac/"; else echo "::warning::Mac в этот выпуск не попал"; fi
           cp index.html "$P/Web/Generator-Masok-Web-$VER.html"
           git archive --format=zip -o "$P/Generator-Masok-sources-$VER.zip" HEAD
           (cd pack && zip -r -q "../files/Generator-Masok-$VER-all.zip" "Generator-Masok-$VER")
-          cp art/windows/* art/mac/* files/
+          cp art/windows/* files/
+          [ -d art/mac ] && cp art/mac/* files/ || true
           cp index.html "files/Generator-Masok-Web-$VER.html"
           ls -la files
 
