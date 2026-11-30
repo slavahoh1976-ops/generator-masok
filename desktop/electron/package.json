@@ -1,0 +1,50 @@
+{
+  "name": "generator-masok",
+  "productName": "Генератор масок",
+  "version": "1.0.6",
+  "description": "Генератор масок — живая маска на выход 1:1 (на движке «Срочное ТЗ»)",
+  "author": "Khokhryakov Viatcheslav, Nikonov Konstantin",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.slavahoh1976-ops.generator-masok",
+    "productName": "Генератор масок",
+    "copyright": "© 2026 Khokhryakov Viatcheslav, Nikonov Konstantin",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "web/**", "build/icon.png", "package.json"],
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "Generator-Masok",
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Генератор масок",
+      "uninstallDisplayName": "Генератор масок",
+      "installerLanguages": ["ru_RU"],
+      "language": "1049",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Generator-Masok-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Generator-Masok-Portable-${version}.exe"
+    }
+  }
+}
