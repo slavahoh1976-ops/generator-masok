@@ -7,7 +7,7 @@
 ## Сайт
 
 - Веб-версия (Chrome / Edge): https://slavahoh1976-ops.github.io/generator-masok/
-- Скачать для Windows: https://slavahoh1976-ops.github.io/generator-masok/download/
+- Скачать для Windows и Mac: https://slavahoh1976-ops.github.io/generator-masok/download/
 
 ## Скачать
 
@@ -15,6 +15,7 @@ Releases → последняя версия:
 
 - `Generator-Masok-Setup-<версия>.exe` — установщик для Windows 10/11 (для текущего пользователя, без прав администратора)
 - `Generator-Masok-Portable-<версия>.exe` — переносная версия, без установки
+- `Generator-Masok-Mac-<версия>.dmg` — Mac: macOS 10.14 Mojave и новее, Intel и Apple Silicon (первый запуск — правый клик → «Открыть»); то же архивом — `.zip`
 - `Generator-Masok-Web-<версия>.html` — версия для Chrome / Edge
 - `Generator-Masok-<версия>-all.zip` — всё вместе и исходники
 
@@ -23,8 +24,8 @@ Releases → последняя версия:
 - `index.html` — программа целиком (один файл, работает и в браузере)
 - `VERSION` — номер версии
 - `download/index.html` — страница «Скачать» (кнопки сами ведут на последний выпуск)
-- `desktop/electron/` — оболочка Windows (Electron): окна выходов без рамки во весь экран на нужном дисплее, отслеживание подключения дисплеев
-- `.github/workflows/windows.yml` — автосборка: установщик + переносная версия, тихая установка и самотест, публикация в Releases
+- `desktop/electron/` — оболочка Windows и Mac (Electron): окна выходов без рамки во весь экран на нужном дисплее, отслеживание подключения дисплеев. Windows — Electron 33; Mac — Electron 26, последний, что работает на macOS 10.14 Mojave
+- `.github/workflows/build.yml` — автосборка Windows и Mac: самотест на каждой платформе, публикация одним выпуском в Releases
 
 Сборка запускается сама при изменении `index.html`, `VERSION` или оболочки; вручную — Actions → Windows → Run workflow.
 

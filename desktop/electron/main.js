@@ -12,6 +12,7 @@ const APP_TITLE = "Генератор масок";
 const INDEX = path.join(__dirname, "web", "index.html");
 const PRELOAD = path.join(__dirname, "preload.js");
 const ICON = path.join(__dirname, "build", "icon.png");
+const MAC = process.platform === "darwin";
 
 // одна копия программы: второй запуск поднимает уже открытое окно
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -42,9 +43,16 @@ function displayAt(b) {
 function placeOut(win, b) {
   if (!win || win.isDestroyed()) return;
   const d = displayAt(b) || screen.getDisplayMatching(b);
-  if (win.isFullScreen()) win.setFullScreen(false);
-  win.setBounds(d.bounds);
-  win.setFullScreen(true);
+  if (MAC) {
+    // Mac: «простой» полный экран — без отдельного рабочего стола (Space) и анимации; меню и Dock прячутся
+    if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+    win.setBounds(d.bounds);
+    win.setSimpleFullScreen(true);
+  } else {
+    if (win.isFullScreen()) win.setFullScreen(false);
+    win.setBounds(d.bounds);
+    win.setFullScreen(true);
+  }
   win.show();
 }
 
@@ -75,7 +83,7 @@ function createMain() {
       action: "allow",
       overrideBrowserWindowOptions: {
         x: b.x, y: b.y, width: b.width, height: b.height,
-        frame: !onDisplay, fullscreen: onDisplay, autoHideMenuBar: true,
+        frame: !onDisplay, fullscreen: onDisplay && !MAC, simpleFullscreen: onDisplay && MAC, autoHideMenuBar: true,
         backgroundColor: "#000000", icon: ICON, title: "Выход — " + APP_TITLE,
         webPreferences: { backgroundThrottling: false, spellcheck: false }
       }
@@ -129,7 +137,12 @@ ipcMain.handle("mg-displays", () => displaysForPage());
 app.on("second-instance", () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });
 
 app.whenReady().then(() => {
-  Menu.setApplicationMenu(null);
+  // Windows — без меню; Mac — обычное меню программы (⌘Q, правка: копировать / вставить, окно)
+  Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate([
+    { label: APP_TITLE, submenu: [{ role: "about", label: "О программе «" + APP_TITLE + "»" }, { type: "separator" }, { role: "hide", label: "Скрыть" }, { role: "hideOthers", label: "Скрыть остальные" }, { role: "unhide", label: "Показать все" }, { type: "separator" }, { role: "quit", label: "Завершить «" + APP_TITLE + "»" }] },
+    { label: "Правка", submenu: [{ role: "undo", label: "Отменить" }, { role: "redo", label: "Повторить" }, { type: "separator" }, { role: "cut", label: "Вырезать" }, { role: "copy", label: "Копировать" }, { role: "paste", label: "Вставить" }, { role: "selectAll", label: "Выбрать всё" }] },
+    { label: "Окно", submenu: [{ role: "minimize", label: "Свернуть" }, { role: "zoom", label: "Изменить масштаб" }, { role: "togglefullscreen", label: "Во весь экран" }] }
+  ]) : null);
   // разрешения странице — своя программа: дисплеи, полный экран, буфер обмена
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(true));
   session.defaultSession.setPermissionCheckHandler(() => true);
