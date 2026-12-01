@@ -35,6 +35,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           $ver = (Get-Content VERSION -Raw).Trim()
           "VER=$ver" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          # версия в программе (MG_VERSION) = VERSION — иначе обновление будет предлагать одну и ту же версию
+          if (-not (Select-String -Path index.html -SimpleMatch "MG_VERSION = `"$ver`"" -Quiet)) { throw "В index.html MG_VERSION не равна VERSION ($ver)" }
           New-Item -ItemType Directory -Force desktop/electron/web | Out-Null
           Copy-Item index.html desktop/electron/web/index.html
           Push-Location desktop/electron

@@ -8,9 +8,12 @@
 <meta name="author" content="Khokhryakov Viatcheslav, Nikonov Konstantin">
 <meta name="copyright" content="© 2026 Khokhryakov Viatcheslav, Nikonov Konstantin">
 <style>
-:root{--bg:#0f1419;--panel:#151c23;--raise:#1c2630;--field:#0f161c;--line:#2b3946;--fg:#e8eff5;--muted:#8c9bab;--accent:#19c5b5;--accent-ink:#062320;--export:#b8100b;--export-hi:#dc1a12;--warn:#d9a400;--font:"LMG Mask MR","Onest","Segoe UI",system-ui,-apple-system,sans-serif;--num:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
+:root{--bg:#0f1419;--panel:#151c23;--raise:#1c2630;--field:#0f161c;--line:#2b3946;--fg:#e8eff5;--muted:#8c9bab;--accent:#19c5b5;--accent-ink:#062320;--export:#b8100b;--export-hi:#dc1a12;--warn:#d9a400;--font:"LMG Mask MR","Onest","Segoe UI",system-ui,-apple-system,sans-serif;--num:"LMG Mask MR","Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--font)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums}
+svg{flex:none}.b svg{display:block}.b.go svg,.b.stop svg{display:inline-block;vertical-align:-1px}
+.b.ic{color:var(--muted)}.b.ic:hover{color:var(--fg)}
+.stp .ar button{display:flex;align-items:center;justify-content:center}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
 .b{background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap}
@@ -25,7 +28,10 @@ button,input,select{font:inherit;color:inherit}
 .mcard .hd .bar{width:4px;height:20px;border-radius:2px;background:var(--accent);flex:none}
 .mcard .hd b{font-size:13px;letter-spacing:.08em;font-weight:800;white-space:nowrap}
 .mcard .hd input{flex:1;min-width:0}
-.fr{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px;padding:5px 12px}
+.fr{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:center;gap:10px;padding:5px 12px}
+input[type=color]{-webkit-appearance:none;appearance:none;width:58px;height:30px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+input[type=color]:hover{border-color:#3b4d5e}
 .fr>label{color:var(--muted)}
 .fr .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .fr select{flex:1;min-width:0}
@@ -40,6 +46,11 @@ button,input,select{font:inherit;color:inherit}
 .cabsw{width:22px;height:16px;border-radius:4px;border:1px solid #3b4d5e;flex:none}
 .resv{font-family:var(--num);font-weight:700;color:var(--accent)}
 .b.onoff{min-width:52px;color:var(--muted)}.b.onoff.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
+.upd{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--fg);font-size:13px;background:#10302d}
+.upd .b{padding:5px 10px}
+.b.x{background:var(--export);border-color:var(--export-hi);color:#fff;font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px}
+.b.x:hover{background:var(--export-hi);border-color:#ff3b30}.b.x:disabled{opacity:.6}
+.mcard.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .b.arm{background:var(--export);border-color:var(--export);color:#fff;font-weight:700}
 .b.rp{margin-left:8px;color:var(--muted)}.b.rp.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}.b.sq{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 input[type=text],input[type=number],select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
@@ -59,7 +70,12 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:
 nav{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line)}
 nav button{background:none;border:1px solid transparent;border-radius:9px;padding:7px 14px;cursor:pointer;color:var(--muted)}
 nav button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
-main{padding:16px 18px;display:flex;flex-direction:column;gap:14px;max-width:1500px}
+main{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.card>.in{overflow-x:auto}
+/* 1.1.0: под размер рабочего стола — широкий экран: несколько столбцов; узкий: один столбец */
+@media (min-width:1900px){main{padding:18px 28px}.mcards{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}}
+@media (max-width:1100px){.mcards{grid-template-columns:1fr}.fr{grid-template-columns:132px minmax(0,1fr)}header{padding:10px 12px}nav{padding:8px 12px;overflow-x:auto}main{padding:12px}}
+@media (max-width:640px){.fr{grid-template-columns:1fr;gap:4px}.brand h1{font-size:18px}}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .card>h2{margin:0;padding:9px 14px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line)}
 .card>.in{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -106,10 +122,11 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
     <div><h1>ГЕНЕРАТОР МАСОК</h1><div class="sub">ЖИВАЯ МАСКА НА ВЫХОД • 1:1</div><div class="copy">© 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</div></div>
   </div>
   <div class="hd-right">
+    <span class="upd" id="upd" hidden></span>
     <span class="state" id="state">Остановлено</span>
     <label>Кадры <select id="fps"><option value="25">25</option><option value="30">30</option><option value="50">50</option><option value="60">60</option></select></label>
     <button class="b" id="openAll" title="Вывести все включённые выходы на их дисплеи">Вывести на дисплеи</button>
-    <button class="b go" id="play">▶ Старт</button>
+    <button class="b go" id="play"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg> Старт</button>
   </div>
 </header>
 <nav role="tablist" aria-label="Разделы">
@@ -123,7 +140,7 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
   <section data-pane="data">
     <div class="card"><h2>Маски</h2><div class="in">
       <div class="mcards" id="mCards"></div>
-      <div class="row"><button class="b" id="addMask">+ маска</button><label class="chk"><input type="checkbox" id="guides"> Круг и диагонали</label><span class="hint">Маски рисует движок «Срочного ТЗ» — как в ТЗ: сетка кабинетов, номера, надписи.</span></div>
+      <div class="row"><button class="b" id="addMask">+ маска</button><label class="chk"><input type="checkbox" id="guides"> Круг и диагонали</label><span class="hint">Маски рисует движок «Срочного ТЗ» — как в ТЗ: сетка кабинетов, номера, надписи. Щёлкните по маске — она станет текущей для «Сохранить PNG».</span></div>
       <div class="thumbs" id="thumbs"></div>
     </div></div>
   </section>
@@ -158,10 +175,14 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
   </section>
   <div class="card"><h2>Проект</h2><div class="in"><div class="row">
     <button class="b" id="saveFile">Сохранить в файл</button><button class="b" id="openFile">Открыть файл</button><input type="file" id="fileIn" accept=".maskgen,.json" hidden>
-    <button class="b" id="newProj">Новый</button><button class="b" id="resetProj" title="Сбросить всё: одна маска, один выход, окна выходов закрываются">Сбросить</button><span class="hint" id="projMsg">Проект сохраняется в этом браузере сам; файл — чтобы перенести на другой компьютер.</span>
+    <button class="b" id="newProj">Новый</button><button class="b" id="updCheck" title="Проверить, нет ли новой версии на GitHub">Проверить обновления</button><button class="b" id="resetProj" title="Сбросить всё: одна маска, один выход, окна выходов закрываются">Сбросить</button><span class="hint" id="projMsg">Проект сохраняется в этом браузере сам; файл — чтобы перенести на другой компьютер.</span>
   </div></div></div>
+  <div class="card"><h2>Экспорт</h2><div class="in">
+    <div class="row"><button class="b x" id="btnPNG" title="Текущая маска в точном разрешении, без потерь">Сохранить PNG</button><button class="b x" id="btnAllPNG" title="Все маски проекта одним архивом">Все PNG (ZIP)</button><button class="b x" id="btnOutPNG" title="Весь выход 1:1 с масками на своих местах — одним PNG для медиасервера">Кадр выхода PNG</button></div>
+    <p class="hint" id="saveMsg"></p>
+  </div></div>
 </main>
-<footer>Генератор масок 1.0.9 · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
+<footer>Генератор масок <span id="mgVer">1.1.1</span> · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
 <div id="ledAppHost" aria-hidden="true" inert style="position:fixed;left:-40000px;top:0;width:1600px;height:1000px;overflow:hidden;pointer-events:none;contain:strict">
 <div class="app">
   <aside class="panel" id="panel">
@@ -20464,6 +20485,147 @@ function tvGeoCab(c, w, h, i, N, o) {
     c.restore();
   }
 }
+// ---- Генератор масок 1.1.0: новые генерации. Все зацикливаются на длину ролика (кадр i из N), кроме «Часов»
+// (по системному времени — одинаково на всех выходах). Кабинеты — o.cabs (центр, размер — в пикселях кадра).
+const TV_NEW_GENS = [["plasma", "Плазма по кабинетам"], ["rainbow", "Радуга по диагонали"], ["matrix", "Цифровой дождь"], ["stars", "Полёт сквозь звёзды"], ["fireworks", "Салют"], ["eq", "Эквалайзер по кабинетам"], ["colortest", "Тест цветов R G B W"], ["clock", "Часы и номер кадра (синхронность выходов)"]];
+const tvRnd = (s) => { // детерминированный случайный ряд — кадр всегда одинаковый
+  let x = (s | 0) * 2654435761 >>> 0 || 1;
+  return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+};
+function tvNewCabs(o, w, h) { if (!o.cabs || !o.cabs.length) o.cabs = tvFakeCabs(w, h); return o.cabs; }
+function tvCabRect(c, q, pad, fill) {
+  const iw = q.w * (1 - pad * 2), ih = q.h * (1 - pad * 2);
+  c.save();
+  c.translate(q.cx, q.cy);
+  if (q.rot) c.rotate(q.rot * Math.PI / 180);
+  c.fillStyle = fill;
+  c.fillRect(-iw / 2, -ih / 2, iw, ih);
+  c.restore();
+}
+const TV_NEW = {
+  plasma(c, w, h, i, N, o) {
+    const u = i / N, k = tvK(o, N, 6), T = Math.PI * 2, cabs = tvNewCabs(o, w, h);
+    c.globalAlpha = 0.85;
+    for (const q of cabs) {
+      const x = q.cx / w, y = q.cy / h;
+      const v = Math.sin(T * (x * 1.7 + k * u)) + Math.sin(T * (y * 1.3 - k * u)) + Math.sin(T * ((x + y) * 1.1 + 2 * k * u)) + Math.sin(T * (Math.hypot(x - 0.5, y - 0.5) * 2 - k * u));
+      tvCabRect(c, q, 0.04, "hsl(" + Math.round(((v + 4) / 8) * 360 + 360 * k * u) % 360 + ",95%,55%)");
+    }
+  },
+  rainbow(c, w, h, i, N, o) {
+    const u = i / N, k = tvK(o, N, 5), cabs = tvNewCabs(o, w, h);
+    c.globalAlpha = 0.85;
+    for (const q of cabs) tvCabRect(c, q, 0.04, "hsl(" + Math.round(((q.cx + q.cy) / (w + h)) * 360 * 1.5 - 360 * k * u + 7200) % 360 + ",100%,52%)");
+  },
+  matrix(c, w, h, i, N, o) {
+    const u = i / N, cabs = tvNewCabs(o, w, h), cw = Math.max(8, Math.min(...cabs.map((q) => q.w))) / 4;
+    const fs = Math.max(8, Math.round(cw * 1.1)), cols = Math.max(1, Math.floor(w / cw)), rows = Math.ceil(h / fs) + 1;
+    const CH = "01ГЕНЕРАТОРМАСОК0123456789ABCDEFZXWΣΔΩ";
+    c.fillStyle = "rgba(0,0,0,0.55)";
+    c.fillRect(0, 0, w, h);
+    c.font = "700 " + fs + "px ui-monospace, Consolas, Menlo, monospace";
+    c.textAlign = "center";
+    c.textBaseline = "top";
+    for (let col = 0; col < cols; col++) {
+      const r = tvRnd(col * 7919 + 13), sp = Math.max(1, Math.round(tvK(o, N, 3 + r() * 5))), ph = r(), len = 6 + Math.floor(r() * 18);
+      const head = Math.floor(((ph + sp * u) % 1) * (rows + len));
+      for (let j = 0; j < len; j++) {
+        const row = head - j;
+        if (row < 0 || row >= rows) continue;
+        const rr = tvRnd(col * 131 + row * 17 + Math.floor(i / 3) * (j === 0 ? 1 : 0));
+        const a = j === 0 ? 1 : Math.max(0, 1 - j / len);
+        c.fillStyle = j === 0 ? "rgba(220,255,220," + a + ")" : "rgba(40,255,90," + a * 0.9 + ")";
+        c.fillText(CH[Math.floor(rr() * CH.length)], col * cw + cw / 2, row * fs);
+      }
+    }
+  },
+  stars(c, w, h, i, N, o) {
+    const u = i / N, k = tvK(o, N, 4), r = tvRnd(2024), n = 420, cx = w / 2, cy = h / 2, R = Math.hypot(w, h) / 2;
+    c.fillStyle = "rgba(0,0,10,0.6)";
+    c.fillRect(0, 0, w, h);
+    for (let s = 0; s < n; s++) {
+      const a = r() * Math.PI * 2, d0 = r(), z = 1 - ((d0 + k * u * (0.6 + r() * 0.8)) % 1);
+      const z2 = Math.max(0.02, z), d = (0.05 / z2) * R, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+      const size = Math.max(1, (1 - z2) * Math.max(2, Math.min(w, h) / 120)), al = Math.min(1, (1 - z2) * 1.6);
+      const dt = 0.05, zb = Math.min(1, z2 + dt), db = (0.05 / zb) * R;
+      c.strokeStyle = "rgba(220,235,255," + al + ")";
+      c.lineWidth = size;
+      c.beginPath();
+      c.moveTo(cx + Math.cos(a) * db, cy + Math.sin(a) * db);
+      c.lineTo(x, y);
+      c.stroke();
+    }
+  },
+  fireworks(c, w, h, i, N, o) {
+    const u = i / N, nB = Math.max(6, Math.round(tvK(o, N, 0.55))), L = Math.min(0.45, 3.2 / nB), m = Math.min(w, h);
+    const COLS = ["#ff3b30", "#ffd60a", "#30d158", "#0a84ff", "#bf5af2", "#ff9f0a", "#64d2ff", "#ffffff"];
+    c.fillStyle = "rgba(0,0,0,0.35)";
+    c.fillRect(0, 0, w, h);
+    for (let b = 0; b < nB; b++) {
+      const r = tvRnd(b * 977 + 5), t0 = b / nB + r() * 0.5 / nB, s = ((u - t0) % 1 + 1) % 1;
+      if (s > L) continue;
+      const p = s / L, x0 = w * (0.12 + r() * 0.76), y0 = h * (0.15 + r() * 0.5), col = COLS[Math.floor(r() * COLS.length)];
+      const spd = m * (0.18 + r() * 0.22), np = 46 + Math.floor(r() * 30), al = Math.max(0, 1 - p * p);
+      c.fillStyle = col;
+      for (let j = 0; j < np; j++) {
+        const a = (j / np) * Math.PI * 2 + r() * 0.2, v = spd * (0.6 + r() * 0.5), e = 1 - Math.pow(1 - p, 3);
+        const x = x0 + Math.cos(a) * v * e, y = y0 + Math.sin(a) * v * e + m * 0.12 * p * p, sz = Math.max(1.5, m / 220) * (1.4 - p);
+        c.globalAlpha = al;
+        c.beginPath();
+        c.arc(x, y, sz, 0, Math.PI * 2);
+        c.fill();
+      }
+      if (p < 0.12) { c.globalAlpha = 1 - p / 0.12; c.fillStyle = "#fff"; c.beginPath(); c.arc(x0, y0, m / 40, 0, Math.PI * 2); c.fill(); }
+    }
+    c.globalAlpha = 1;
+  },
+  eq(c, w, h, i, N, o) {
+    const u = i / N, T = Math.PI * 2, cabs = tvNewCabs(o, w, h), colsX = new Map();
+    for (const q of cabs) { const k = Math.round(q.cx); if (!colsX.has(k)) colsX.set(k, []); colsX.get(k).push(q); }
+    const keys = [...colsX.keys()].sort((a, b) => a - b), k1 = tvK(o, N, 1.6), k2 = tvK(o, N, 0.9), k3 = tvK(o, N, 3.1);
+    keys.forEach((kx, j) => {
+      const list = colsX.get(kx).sort((a, b) => b.cy - a.cy), x = j / Math.max(1, keys.length - 1);
+      const lv = Math.max(0.05, Math.min(1, 0.45 + 0.3 * Math.sin(T * (k1 * u + x * 1.3)) + 0.2 * Math.sin(T * (k2 * u * 2 + x * 3.7)) + 0.12 * Math.sin(T * (k3 * u + x * 7))));
+      const on = Math.round(lv * list.length);
+      list.forEach((q, n) => {
+        if (n >= on) return;
+        const f = list.length > 1 ? n / (list.length - 1) : 0;
+        tvCabRect(c, q, 0.06, f < 0.6 ? "rgba(48,209,88,0.9)" : f < 0.85 ? "rgba(255,214,10,0.92)" : "rgba(255,59,48,0.95)");
+      });
+    });
+  },
+  colortest(c, w, h, i, N, o) {
+    const SEQ = ["#ff0000", "#00ff00", "#0000ff", "#ffffff", "#00ffff", "#ff00ff", "#ffff00", "#000000"];
+    const k = Math.max(1, Math.round(tvK(o, N, 8))), idx = Math.floor(((i / N) * k % 1) * SEQ.length) % SEQ.length;
+    c.fillStyle = SEQ[idx];
+    c.fillRect(0, 0, w, h);
+  },
+  clock(c, w, h, i, N, o) {
+    // по системным часам — на всех выходах одинаково: сразу видно, если выходы разошлись
+    const now = Date.now(), d = new Date(now), fps = o.fps || 50, fr = Math.floor((now % 1000) / (1000 / fps));
+    const p2 = (v) => String(v).padStart(2, "0"), txt = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()) + ":" + p2(fr);
+    const bx = ((now % 2000) / 2000) * w, bw = Math.max(2, Math.round(w / 200));
+    c.fillStyle = "rgba(0,0,0,0.45)";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#fff";
+    c.fillRect(Math.round(bx), 0, bw, h); // полоса по времени: на соседних выходах — одна и та же
+    const fs = Math.max(10, Math.min(h * 0.22, w / 7.5));
+    c.font = "800 " + Math.round(fs) + "px ui-monospace, Consolas, Menlo, monospace";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    const y = h * 0.78;
+    c.lineWidth = Math.max(2, fs / 10);
+    c.strokeStyle = "#000";
+    c.strokeText(txt, w / 2, y);
+    c.fillStyle = "#ffd60a";
+    c.fillText(txt, w / 2, y);
+    c.font = "700 " + Math.round(fs * 0.32) + "px ui-monospace, Consolas, Menlo, monospace";
+    c.fillStyle = "#e8eff5";
+    c.fillText("кадр " + (Math.floor(now / (1000 / fps)) % 100000) + " · " + fps + " к/с", w / 2, y + fs * 0.62);
+  }
+};
+TV_GENS.push(...TV_NEW_GENS);
 function tvPaint(c, w, h, i, N, o) {
   let u = i / N;
   const m = Math.min(w, h), TAU = Math.PI * 2, g = o.gen, K = (sec) => tvK(o, N, sec);
@@ -20482,6 +20644,7 @@ function tvPaint(c, w, h, i, N, o) {
     c.fillRect(0, 0, w, h);
   };
   if (g === "ticker") tvTicker(c, w, h, i, N, o);
+  else if (TV_NEW[g]) TV_NEW[g](c, w, h, i, N, o);
   else if (TV_GEO.indexOf(g) >= 0) o.geoFree ? tvGeoFree(c, w, h, i, N, o) : tvGeoCab(c, w, h, i, N, o);
   else if (/^cab|^logocab(tz)?$|^tetris$|^domino$|^glitch$|^smile$|^snakes?$|^pacman$|^fixer$|^tanks$/.test(g)) {
     if (!o.cabs || !o.cabs.length) o.cabs = tvFakeCabs(w, h);
@@ -26981,6 +27144,14 @@ const stepCabs = (which, d) => {
         // Генератор масок 1.0.4: свой кабинет — пиксели вписаны вручную (как «Пиксели кабинета» в «Срочном ТЗ»)
         if (+s.wpx > 0 && +s.hpx > 0) { st.cabinetTypeName = ""; st.cabWpx = Math.min(4096, Math.round(+s.wpx)); st.cabHpx = Math.min(4096, Math.round(+s.hpx)); }
         st.pixelColor = fromRGB(t[5]);
+        // Генератор масок 1.1.0: цвет маски и нумерация — как в разделе «Данные» «Срочного ТЗ»
+        const hex = (v) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(v || "")); if (!m) return null; const n = parseInt(m[1], 16); return fromRGB([n >> 16 & 255, n >> 8 & 255, n & 255]); };
+        if (hex(s.pixHex)) st.pixelColor = hex(s.pixHex);
+        if (hex(s.numHex)) st.numberColor = hex(s.numHex);
+        if (+s.numSize > 0) st.numSize = Math.max(1, Math.min(1000, Math.round(+s.numSize)));
+        if (s.numFmt != null) st.numberFormatIndex = clampI(s.numFmt, NUM_FORMATS.length);
+        if (s.numOrigin != null) st.numberOriginIndex = clampI(s.numOrigin, NUM_ORIGINS.length);
+        if (s.numPos != null) st.numberPositionIndex = clampI(s.numPos, NUM_POS.length);
         st.cabCols = Math.max(1, Math.min(500, Math.round(+s.cols) || 1));
         st.cabRows = Math.max(1, Math.min(500, Math.round(+s.rows) || 1));
         // 4.3: маска из нескольких экранов или фигурный экран — разметку готовит вызывающий,
@@ -27073,6 +27244,22 @@ const stepCabs = (which, d) => {
     },
     // 4.6.5: «Генератор масок» — живая генерация маски i: всё готовится один раз, дальше paint(ctx, кадр) — 1:1, без записи ролика
     gens: () => TV_GENS.map((g) => ({ id: g[0], name: g[1] })),
+    // Генератор масок 1.1.0: сохранение масок, как в «Срочном ТЗ» — PNG 1:1, имена файлов латиницей
+    latin: (s, fb) => safeFile(String(s || ""), fb || "file"),
+    numOptions: () => ({ formats: NUM_FORMATS.slice(), origins: NUM_ORIGINS.slice(), positions: NUM_POS.slice(), sizes: NUM_SIZES.slice(), defNum: DEF_NUM_COLOR }),
+    numAuto: (i) => { const st = project.screens[i]; return st ? Math.round(numberAuto(st)) : 0; },
+    async maskPNG(i) {
+      const st = project.screens[i];
+      if (!st) throw new Error("нет маски " + (i + 1));
+      const r = await renderPNG(st);
+      return { name: maskFileBase(st) + ".png", blob: new Blob([r.png], { type: "image/png" }), w: dims(st)[0], h: dims(st)[1] };
+    },
+    async allPNG(zipName) {
+      const pngs = await renderAll("");
+      busy("");
+      const z = await zip(pngs.map((q) => ({ name: q.file, data: q.png })));
+      return { name: (zipName || safeFile(toLatin(safeName(project.name, "Masks"))) + "_PNG") + ".zip", blob: z, count: pngs.length };
+    },
     async live(i, q) {
       let st = project.screens[i];
       if (!st) throw new Error("нет маски " + (i + 1));
@@ -29958,6 +30145,7 @@ window.addEventListener("keydown", (e) => {
     const e = document.createElement(tag);
     for (const k in attrs || {}) {
       if (k === "text") e.textContent = attrs[k];
+      else if (k === "html") e.innerHTML = attrs[k];
       else if (k === "on") for (const ev in attrs.on) e.addEventListener(ev, attrs.on[ev]);
       else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
     }
@@ -29984,7 +30172,7 @@ window.addEventListener("keydown", (e) => {
   let dirty = true;
   function engine() {
     if (!dirty) return;
-    A.build({ name: "Генератор масок", guides: { circle: !!P.guides, diag: !!P.guides }, screens: P.masks.map((m) => ({ name: m.name, cabinet: m.cab === CUSTOM ? A.defaultType() : cabOf(m).name, realPx: realOn(m), wpx: m.cab === CUSTOM ? cabOf(m).wpx : 0, hpx: m.cab === CUSTOM ? cabOf(m).hpx : 0, cols: m.cols, rows: m.rows })) });
+    A.build({ name: "Генератор масок", guides: { circle: !!P.guides, diag: !!P.guides }, screens: P.masks.map((m) => ({ name: m.name, cabinet: m.cab === CUSTOM ? A.defaultType() : cabOf(m).name, realPx: realOn(m), wpx: m.cab === CUSTOM ? cabOf(m).wpx : 0, hpx: m.cab === CUSTOM ? cabOf(m).hpx : 0, cols: m.cols, rows: m.rows, pixHex: m.pix || "", numHex: m.numc || "", numSize: m.nsz || 0, numFmt: m.nfmt || 0, numOrigin: m.norg || 0, numPos: m.npos || 0 })) });
     dirty = false;
   }
   const thumbCache = {};
@@ -30013,8 +30201,76 @@ window.addEventListener("keydown", (e) => {
       return (e) => { e.preventDefault(); go(); timer = setTimeout(() => { rep = setInterval(go, 70); }, 380); document.addEventListener("pointerup", stop); document.addEventListener("pointercancel", stop); };
     };
     return el("span", { class: "stp" }, [inp, el("span", { class: "ar" }, [
-      el("button", { type: "button", tabindex: "-1", title: "Больше", text: "▲", on: { pointerdown: hold(1) } }),
-      el("button", { type: "button", tabindex: "-1", title: "Меньше", text: "▼", on: { pointerdown: hold(-1) } })])]);
+      el("button", { type: "button", tabindex: "-1", title: "Больше", "aria-label": "Больше", html: ICON.up, on: { pointerdown: hold(1) } }),
+      el("button", { type: "button", tabindex: "-1", title: "Меньше", "aria-label": "Меньше", html: ICON.down, on: { pointerdown: hold(-1) } })])]);
+  }
+  // 1.1.0: значки — свои векторные (SVG): символы ▲▼✕−+ из системных шрифтов Windows «плывут»
+  const svgI = (d, s) => '<svg viewBox="0 0 16 16" width="' + (s || 12) + '" height="' + (s || 12) + '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+  const ICON = { up: svgI('<path d="M3.5 10.5 8 6l4.5 4.5"/>', 10), down: svgI('<path d="M3.5 5.5 8 10l4.5-4.5"/>', 10), x: svgI('<path d="M4 4l8 8M12 4l-8 8"/>'), minus: svgI('<path d="M3.5 8h9"/>'), plus: svgI('<path d="M3.5 8h9M8 3.5v9"/>') };
+  const hexOf = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  let numo = null;
+  const NUMO = () => numo || (numo = A.numOptions());
+  const numDef = () => { const d = NUMO().defNum || { r: 0.5, g: 0.5, b: 0.5 }; return [d.r * 255, d.g * 255, d.b * 255]; };
+  const autoNum = (i) => { try { engine(); return A.numAuto(i); } catch (e) { return 0; } };
+  const stepNum = (v, d) => { const L = NUMO().sizes; if (d > 0) return L.find((n) => n > v) || L[L.length - 1]; let r = L[0]; for (const n of L) if (n < v) r = n; return r; };
+  function colorRow(label, val, on) {
+    const rgb = el("span", { class: "unit num" }), inp = el("input", { type: "color", value: val, "aria-label": label, on: { input: (e) => { rgb.textContent = rgbTxt(e.target.value); }, change: (e) => on(e.target.value) } });
+    rgb.textContent = rgbTxt(val);
+    return el("div", { class: "fr" }, [el("label", { text: label }), el("div", { class: "ctl" }, [inp, rgb])]);
+  }
+  const rgbTxt = (h) => { const n = parseInt(String(h).slice(1), 16); return "RGB " + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); };
+  // 1.1.0: сохранение — как в «Срочном ТЗ»: окно «Сохранить как» (Chrome / Edge / программа), иначе — «Загрузки»
+  const saveMsg = (s, warn) => { const m = $("saveMsg"); if (m) { m.textContent = s; m.classList.toggle("warn", !!warn); } $("state").textContent = s; };
+  async function saveBlob(name, blob, desc, ext, mime) {
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: desc, accept: { [mime]: [ext] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        return h.name;
+      } catch (e) { if (e && e.name === "AbortError") return null; }
+    }
+    const a = el("a", { download: name, href: URL.createObjectURL(blob) }); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return name;
+  }
+  async function saveMask(i) {
+    try {
+      engine(); saveMsg("Рисую маску " + (i + 1) + " 1:1…");
+      const r = await A.maskPNG(i), n = await saveBlob(r.name, r.blob, "Маска PNG", ".png", "image/png");
+      saveMsg(n ? "Сохранено: " + n + " (" + r.w + "×" + r.h + ")" : "Сохранение отменено.");
+    } catch (e) { saveMsg("Не сохранилось: " + (e && e.message || e), true); }
+  }
+  async function saveAllMasks() {
+    try {
+      engine(); saveMsg("Рисую все маски 1:1 и упаковываю ZIP…");
+      const r = await A.allPNG(), n = await saveBlob(r.name, r.blob, "Маски PNG (ZIP)", ".zip", "application/zip");
+      saveMsg(n ? "Сохранено: " + n + " — масок: " + r.count : "Сохранение отменено.");
+    } catch (e) { saveMsg("Не сохранилось: " + (e && e.message || e), true); }
+  }
+  // кадр выхода целиком 1:1: маски на своих местах — готовый файл для медиасервера
+  async function saveOutFrame(o) {
+    try {
+      engine(); saveMsg("Собираю кадр выхода " + o.w + "×" + o.h + "…");
+      const cv = document.createElement("canvas"); cv.width = o.w; cv.height = o.h;
+      const c = cv.getContext("2d"); c.fillStyle = "#000"; c.fillRect(0, 0, o.w, o.h);
+      for (const q of o.place) {
+        if (q.on === false) continue;
+        const i = P.masks.findIndex((m) => m.id === q.mask); if (i < 0) continue;
+        const r = await A.maskPNG(i), img = await createImageBitmap(r.blob);
+        c.drawImage(img, Math.round(q.x), Math.round(q.y));
+      }
+      const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+      const n = await saveBlob(A.latin(o.name, "output") + "_" + o.w + "x" + o.h + ".png", blob, "Кадр выхода PNG", ".png", "image/png");
+      saveMsg(n ? "Сохранено: " + n : "Сохранение отменено.");
+    } catch (e) { saveMsg("Не сохранилось: " + (e && e.message || e), true); }
+  }
+  let curM = 0; // текущая маска — для «Сохранить PNG», как текущий экран в «Срочном ТЗ»
+  function expHint() {
+    const m = P.masks[Math.min(curM, P.masks.length - 1)], o = P.outs.find((q) => q.id === layId) || P.outs[0];
+    if (!m) return;
+    const r = resOf(m);
+    $("saveMsg").textContent = "Сохранить PNG — маска " + (Math.min(curM, P.masks.length - 1) + 1) + " «" + m.name + "» " + r[0] + "×" + r[1] + " · кадр выхода — «" + o.name + "» " + o.w + "×" + o.h + ". Имена файлов — латиницей.";
+    $("saveMsg").classList.remove("warn");
   }
   let refresh = () => {};
   function drawData() {
@@ -30033,13 +30289,13 @@ window.addEventListener("keydown", (e) => {
       const meters = (k, v) => { const cc = cabOf(m), mm = k === "cols" ? cc.wmm : cc.hmm; if (v > 0) cabs(k, Math.max(1, Math.round(v * 1000 / mm))); };
       const resEl = el("span", { class: "resv", text: r[0] + "×" + r[1] }), cntEl = el("span", { class: "hint", text: "кабинетов: " + m.cols * m.rows });
       const mW = () => fmtM(m.cols * cabOf(m).wmm / 1000), mH = () => fmtM(m.rows * cabOf(m).hmm / 1000);
-      const card = el("div", { class: "mcard" }, [
+      const card = el("div", { class: "mcard" + (i === curM ? " cur" : ""), on: { pointerdown: () => { if (curM !== i) { curM = i; cbox.querySelectorAll(".mcard").forEach((x, j) => x.classList.toggle("cur", j === i)); expHint(); } } } }, [
         el("div", { class: "hd" }, [el("span", { class: "bar" }), el("b", { text: "МАСКА " + (i + 1) }),
           el("input", { type: "text", value: m.name, "data-k": m.id + ":name", "aria-label": "Имя маски", on: { change: (e) => { m.name = e.target.value.trim() || m.name; changed(); } } }),
-          el("button", { class: "b sq", title: "Убрать маску", "aria-label": "Убрать маску " + m.name, text: "✕", disabled: P.masks.length < 2, on: { click: () => { P.masks.splice(i, 1); for (const o of P.outs) o.place = o.place.filter((q) => q.mask !== m.id); changed(); } } })]),
+          el("button", { class: "b sq ic", title: "Убрать маску", "aria-label": "Убрать маску " + m.name, html: ICON.x, disabled: P.masks.length < 2, on: { click: () => { P.masks.splice(i, 1); for (const o of P.outs) o.place = o.place.filter((q) => q.mask !== m.id); changed(); } } })]),
         el("div", { class: "fr" }, [el("label", { text: "Тип кабинета" }), el("div", { class: "ctl" }, [
           el("span", { class: "cabsw", style: "background:rgb(" + (c.rgb || [60, 60, 60]).join(",") + ")" }),
-          sel(CAT.map((x) => [x.name, x.name]).concat([[CUSTOM, "Свой кабинет"]]), m.cab === CUSTOM ? CUSTOM : c.name, (e) => { const v = e.target.value; if (v === CUSTOM) { m.wpx = c.wpx; m.hpx = c.hpx; } m.cab = v; if (isMesh(m)) m.real = true; changed(); })])]),
+          sel(CAT.map((x) => [x.name, x.name]).concat([[CUSTOM, "Свой кабинет"]]), m.cab === CUSTOM ? CUSTOM : c.name, (e) => { const v = e.target.value; if (v === CUSTOM) { m.wpx = c.wpx; m.hpx = c.hpx; } m.cab = v; m.pix = ""; if (isMesh(m)) m.real = true; changed(); })])]),
         el("div", { class: "fr" }, [el("label", { text: "Пиксели кабинета" }), el("div", { class: "ctl" }, [
           stp(m.id + ":wpx", c.wpx, { label: "Пикселей по ширине кабинета", get: () => cabOf(m).wpx, set: (v) => { const n = pnum(v); if (n > 0) setPx(n, cabOf(m).hpx); changed(); }, step: (d) => setPx(cabOf(m).wpx + d, cabOf(m).hpx) }),
           el("span", { class: "unit", text: "×" }),
@@ -30058,7 +30314,16 @@ window.addEventListener("keydown", (e) => {
         isMesh(m) ? el("div", { class: "fr" }, [el("label", { text: "Сетка" }), el("div", { class: "ctl" }, [
           el("button", { class: "b sm rp" + (realOn(m) ? " on" : ""), style: "margin-left:0", "aria-pressed": realOn(m) ? "true" : "false", title: "Сетка: горизонтальные ряды пикселей через один — маска и генерация сжимаются вдвое по вертикали", text: "Реальный пиксель", on: { click: () => { m.real = !realOn(m); changed(); } } }),
           el("span", { class: "hint", text: realOn(m) ? "кабинет " + c.wpx + "×" + Math.round(c.hpx / 2) + " — ряды через один" : "кабинет " + c.wpx + "×" + c.hpx + " — без сжатия" })])]) : null,
-        el("div", { class: "fr" }, [el("label", { text: "Разрешение" }), el("div", { class: "ctl" }, [resEl, cntEl])])
+        el("div", { class: "fr" }, [el("label", { text: "Разрешение" }), el("div", { class: "ctl" }, [resEl, cntEl])]),
+        colorRow("Цвет маски", m.pix || hexOf(c.rgb || [60, 60, 60]), (v) => { m.pix = v; changed(); }),
+        colorRow("Цвет нумерации", m.numc || hexOf(numDef()), (v) => { m.numc = v; changed(); }),
+        el("div", { class: "fr" }, [el("label", { text: "Размер нумерации" }), el("div", { class: "ctl" }, [
+          sel([["0", "Авто" + (autoNum(i) ? " · " + autoNum(i) + " px" : "")]].concat(NUMO().sizes.map((n) => [String(n), n + " px"])).concat(m.nsz > 0 && NUMO().sizes.indexOf(m.nsz) < 0 ? [[String(m.nsz), m.nsz + " px (свой)"]] : []), String(m.nsz || 0), (e) => { m.nsz = +e.target.value || 0; changed(); }),
+          el("button", { class: "b sq ic", title: "Меньше", "aria-label": "Нумерация меньше", html: ICON.minus, on: { click: () => { m.nsz = stepNum(m.nsz || autoNum(i), -1); changed(); } } }),
+          el("button", { class: "b sq ic", title: "Больше", "aria-label": "Нумерация больше", html: ICON.plus, on: { click: () => { m.nsz = stepNum(m.nsz || autoNum(i), 1); changed(); } } })])]),
+        el("div", { class: "fr" }, [el("label", { text: "Формат нумерации" }), el("div", { class: "ctl" }, [sel(NUMO().formats.map((x, j) => [String(j), x]), String(m.nfmt || 0), (e) => { m.nfmt = +e.target.value; changed(); })])]),
+        el("div", { class: "fr" }, [el("label", { text: "Начало нумерации" }), el("div", { class: "ctl" }, [sel(NUMO().origins.map((x, j) => [String(j), x]), String(m.norg || 0), (e) => { m.norg = +e.target.value; changed(); })])]),
+        el("div", { class: "fr" }, [el("label", { text: "Расположение номера" }), el("div", { class: "ctl" }, [sel(NUMO().positions.map((x, j) => [String(j), x]), String(m.npos || 0), (e) => { m.npos = +e.target.value; changed(); })])])
       ]);
       refs.push(() => { const q = resOf(m); resEl.textContent = q[0] + "×" + q[1]; cntEl.textContent = "кабинетов: " + m.cols * m.rows;
         card.querySelectorAll("input[data-k]").forEach((x) => { const f = x.dataset.k.split(":")[1];
@@ -30066,13 +30331,15 @@ window.addEventListener("keydown", (e) => {
       cbox.appendChild(card);
     });
     refresh = () => refs.forEach((f) => f());
+    if (curM >= P.masks.length) curM = Math.max(0, P.masks.length - 1);
+    expHint();
     if (fk) { const x = cbox.querySelector('[data-k="' + fk + '"]'); if (x) x.focus(); }
     $("guides").checked = !!P.guides;
     // превью — сам движок, как в ТЗ
     engine();
-    const pv = A.preview(260, 120), box = $("thumbs");
+    const dpr = Math.min(3, window.devicePixelRatio || 1), pv = A.preview(Math.round(260 * dpr), Math.round(120 * dpr)), box = $("thumbs");
     box.textContent = "";
-    pv.forEach((p) => box.appendChild(el("figure", {}, [el("img", { src: p.url, alt: p.name }), el("figcaption", { text: p.w + "×" + p.h + " — " + p.name })])));
+    pv.forEach((p) => { const k = Math.min(260 / p.w, 120 / p.h); box.appendChild(el("figure", {}, [el("img", { src: p.url, alt: p.name, style: "width:" + Math.max(1, Math.round(p.w * k)) + "px;height:" + Math.max(1, Math.round(p.h * k)) + "px" }), el("figcaption", { text: p.w + "×" + p.h + " — " + p.name })])); });
     A.preview(1400, 800).forEach((p, i) => { const m = P.masks[i]; if (m) { const im = new Image(); im.src = p.url; thumbCache[m.id] = im; } }); // для раскладки — покрупнее
   }
 
@@ -30258,7 +30525,7 @@ window.addEventListener("keydown", (e) => {
         el("td", {}, [sel(opts, cur, (e) => { if (e.target.value !== "lost") setDev(o, e.target.value); })]),
         resCell,
         el("td", {}, [el("span", { class: "dot " + k }), t]),
-        el("td", {}, [el("button", { class: "b sq", title: "Убрать выход", "aria-label": "Убрать выход " + o.name, text: "✕", disabled: P.outs.length < 2, on: { click: () => { closeOut(o); P.outs.splice(i, 1); if (layId === o.id) layId = P.outs[0].id; changed("pos"); sync(false); } } })])
+        el("td", {}, [el("button", { class: "b sq ic", title: "Убрать выход", "aria-label": "Убрать выход " + o.name, html: ICON.x, disabled: P.outs.length < 2, on: { click: () => { closeOut(o); P.outs.splice(i, 1); if (layId === o.id) layId = P.outs[0].id; changed("pos"); sync(false); } } })])
       ]));
     });
   }
@@ -30353,6 +30620,9 @@ window.addEventListener("keydown", (e) => {
     const up = () => { if (drag) { drag = null; changed("pos"); } };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     window.addEventListener("resize", () => { if (!$("stage").closest("[hidden]")) paintLay(); });
+    // 1.1.0: окно перенесли на экран с другим масштабом (100 / 125 / 150 %) — превью и раскладку перерисовать чётко
+    const watchDpr = () => { const q = matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)"); q.addEventListener("change", () => { drawAll(); watchDpr(); }, { once: true }); };
+    watchDpr();
   }
   function arrange(dir) {
     const o = curOut();
@@ -30383,8 +30653,9 @@ window.addEventListener("keydown", (e) => {
     const box = $("mgPv");
     box.textContent = "";
     P.outs.forEach((o) => {
-      const k = Math.min(1, 560 / o.w, 300 / o.h), cv = el("canvas", { width: Math.round(o.w * k), height: Math.round(o.h * k) });
-      pvCv[o.id] = { cv, k };
+      const dpr = Math.min(3, window.devicePixelRatio || 1), k = Math.min(1, 560 / o.w, 300 / o.h), kd = Math.min(1, k * dpr);
+      const cv = el("canvas", { width: Math.round(o.w * kd), height: Math.round(o.h * kd), style: "width:" + Math.round(o.w * k) + "px;height:" + Math.round(o.h * k) + "px" });
+      pvCv[o.id] = { cv, k: kd };
       box.appendChild(el("figure", {}, [cv, el("figcaption", { text: o.name + " · " + o.w + "×" + o.h })]));
     });
     $("pvHint").hidden = running;
@@ -30417,7 +30688,7 @@ window.addEventListener("keydown", (e) => {
     $("play").disabled = false;
     running = true;
     t0 = performance.now(); lastK = -1; fpsN = 0; fpsT = t0;
-    $("play").textContent = "■ Стоп"; $("play").className = "b stop";
+    $("play").innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="currentColor"/></svg> Стоп'; $("play").className = "b stop";
     $("pvHint").hidden = true;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
@@ -30425,7 +30696,7 @@ window.addEventListener("keydown", (e) => {
   function stop() {
     running = false;
     cancelAnimationFrame(raf);
-    $("play").textContent = "▶ Старт"; $("play").className = "b go";
+    $("play").innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg> Старт'; $("play").className = "b go";
     $("state").textContent = "Остановлено"; $("state").className = "state";
     frames = {};
     for (const o of P.outs) { const x = wins[o.id]; if (x && !x.w.closed) { x.ctx.fillStyle = "#000"; x.ctx.fillRect(0, 0, x.cv.width, x.cv.height); } }
@@ -30494,8 +30765,16 @@ window.addEventListener("keydown", (e) => {
     { const s = $("addOutRes"); stdOpts().forEach(([v, x]) => s.appendChild(el("option", { value: v, text: x }))); s.value = "1920x1080"; }
     $("addOut").onclick = () => { const [w, h] = ($("addOutRes").value || "1920x1080").split("x").map(Number); P.outs.push({ id: uid(), name: "Выход " + (P.outs.length + 1), w, h, dev: "virtual", on: true, place: [] }); changed("pos"); sync(false); };
     $("findScr").onclick = findScreens;
-    $("layOut").onchange = (e) => { layId = e.target.value; drawLay(); };
+    $("layOut").onchange = (e) => { layId = e.target.value; drawLay(); expHint(); };
     $("layRow").onclick = () => arrange("row");
+    // «ЭКСПОРТ» — как в «Срочном ТЗ»: «Сохранить PNG» (текущая маска), «Все PNG (ZIP)»; плюс кадр выхода
+    const lock = (fn) => async () => { const bs = ["btnPNG", "btnAllPNG", "btnOutPNG"].map($); if (bs[0].disabled) return; bs.forEach((b) => (b.disabled = true)); try { await fn(); } finally { bs.forEach((b) => (b.disabled = false)); } };
+    $("btnPNG").onclick = lock(() => saveMask(Math.min(curM, P.masks.length - 1)));
+    $("btnAllPNG").onclick = lock(saveAllMasks);
+    $("btnOutPNG").onclick = lock(() => { const o = P.outs.find((q) => q.id === layId) || P.outs[0]; return saveOutFrame(o); });
+    $("updCheck").onclick = () => checkUpdate(true);
+    $("mgVer").textContent = MG_VERSION;
+    setTimeout(() => checkUpdate(false), 2500);
     $("layCol").onclick = () => arrange("col");
     $("genAllGo").onclick = () => { const g = $("genAll").value; P.masks.forEach((m) => { m.gen = g; }); changed("gen"); };
     // 1.0.3: раздел «Проект» — без системных окон confirm/alert (в предпросмотре и «песочнице» они молча не работают)
@@ -30548,10 +30827,59 @@ window.addEventListener("keydown", (e) => {
     else if (navigator.permissions && "getScreenDetails" in window) navigator.permissions.query({ name: "window-management" }).then((r) => { if (r.state === "granted") findScreens(); else sync(false); }).catch(() => sync(false));
     else sync(false);
   }
+  // ---- 1.1.0: ОБНОВЛЕНИЕ — последний выпуск на GitHub; программа для Windows обновляется сама
+  const MG_VERSION = "1.1.1", MG_REPO = "slavahoh1976-ops/generator-masok";
+  const vNum = (v) => String(v || "").replace(/^v/i, "").split(".").map((x) => parseInt(x, 10) || 0);
+  const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+  let updInfo = null;
+  async function checkUpdate(manual) {
+    const box = $("upd");
+    try {
+      const r = await fetch("https://api.github.com/repos/" + MG_REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" });
+      if (!r.ok) throw new Error("GitHub ответил " + r.status);
+      const j = await r.json(), ver = String(j.tag_name || "").replace(/^v/i, "");
+      const kind = NATIVE && window.MG_NATIVE.updateKind ? await window.MG_NATIVE.updateKind() : "web";
+      if (!newer(ver, MG_VERSION)) { if (manual) saveMsg("Установлена последняя версия — " + MG_VERSION + "."); box.hidden = true; return; }
+      const pick = (re) => (j.assets || []).find((a) => re.test(a.name));
+      const asset = kind === "setup" ? pick(/^Generator-Masok-Setup-.*\.exe$/) : kind === "portable" ? pick(/^Generator-Masok-Portable-.*\.exe$/) : kind === "mac" ? pick(/^Generator-Masok-Mac-.*\.dmg$/) : pick(/^Generator-Masok-Web-.*\.html$/);
+      updInfo = { ver, kind, url: asset ? asset.browser_download_url : j.html_url, name: asset ? asset.name : "", page: j.html_url };
+      const btn = { setup: "Обновить и перезапустить", portable: "Скачать и запустить", mac: "Скачать", web: "Скачать" }[kind] || "Скачать";
+      box.textContent = "";
+      box.appendChild(document.createTextNode("Доступна версия " + ver));
+      box.appendChild(el("button", { class: "b acc", id: "updGo", text: btn, on: { click: runUpdate } }));
+      box.hidden = false;
+      if (manual) saveMsg("Доступна версия " + ver + " — кнопка вверху справа.");
+    } catch (e) { if (manual) saveMsg("Не удалось проверить обновления: " + (e && e.message || e), true); }
+  }
+  async function runUpdate() {
+    const u = updInfo; if (!u) return;
+    const b = $("updGo");
+    if (!NATIVE || !window.MG_NATIVE.update || !u.name) { window.open(u.kind === "web" && u.name ? u.url : u.page, "_blank"); return; }
+    if (running) stop();
+    b.disabled = true;
+    window.MG_NATIVE.onUpdateProgress((p) => { b.textContent = p >= 0 ? "Скачиваю… " + Math.round(p * 100) + "%" : "Скачиваю…"; });
+    try {
+      const res = await window.MG_NATIVE.update({ url: u.url, name: u.name, kind: u.kind });
+      if (res === "mac") { b.textContent = "Открыт DMG — перетащите в «Программы»"; saveMsg("Новая версия скачана в «Загрузки» и открыта: перетащите «Генератор масок» в «Программы» с заменой, затем запустите."); }
+      else b.textContent = res === "portable" ? "Запускаю новую версию…" : "Устанавливаю, программа перезапустится…";
+    } catch (e) { b.disabled = false; b.textContent = "Повторить"; saveMsg("Обновление не скачалось: " + (e && e.message || e), true); }
+  }
   async function boot() {
     for (let i = 0; i < 400 && !(window.LEDMASK_API && window.LEDMASK_API.live); i++) await new Promise((r) => setTimeout(r, 50));
     A = window.LEDMASK_API;
     if (!A || !A.live) { $("boot").textContent = "Движок не загрузился — откройте файл в Chrome или Edge."; return; }
+    // 1.1.0: шрифт интерфейса (обычный и жирный) — первым и до показа: иначе Windows сначала рисует запасным шрифтом,
+    // а потом текст перескакивает — «плывёт»
+    try {
+      if (typeof BUNDLED_B64 !== "undefined" && BUNDLED_B64["LMG Mask MR"]) {
+        for (const [k, w] of [["r", "400"], ["b", "700"]]) {
+          if (!BUNDLED_B64["LMG Mask MR"][k]) continue;
+          const f = new FontFace("LMG Mask MR", ufUnB64(BUNDLED_B64["LMG Mask MR"][k]), { weight: w });
+          await f.load(); document.fonts.add(f);
+        }
+      }
+      await document.fonts.ready;
+    } catch (e) { /* без шрифта — системный */ }
     CAT = A.catalog(); GENS = A.gens();
     P = load();
     P.masks.forEach((m) => { if (!validCab(m)) m.cab = A.defaultType(); });

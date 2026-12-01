@@ -5,7 +5,7 @@
 //   • окно выхода без рамки, во весь экран на выбранном дисплее, без щелчка пользователя;
 //   • когда дисплей появился снова — окно выхода возвращается на него (команда place от страницы).
 "use strict";
-const { app, BrowserWindow, Menu, screen, session, shell, ipcMain } = require("electron");
+const { app, BrowserWindow, Menu, screen, session, shell, ipcMain, net } = require("electron");
 const path = require("path");
 
 const APP_TITLE = "Генератор масок";
@@ -79,9 +79,21 @@ function identify() {
   });
 }
 
+// 1.1.0: под рабочий стол — окно по рабочей области экрана (без панели задач), масштаб интерфейса — по её ширине:
+// маленький рабочий стол — мельче, чтобы влезло; большой без системного масштаба (4K на 100 %) — крупнее
+function fitZoom(win) {
+  if (!win || win.isDestroyed()) return;
+  const wa = screen.getDisplayMatching(win.getBounds()).workArea, w = wa.width;
+  let z = 1;
+  if (w < 1280) z = Math.max(0.75, w / 1280);
+  else if (w > 2400) z = Math.min(1.6, w / 1920);
+  z = Math.round(z * 20) / 20;
+  if (Math.abs(win.webContents.getZoomFactor() - z) > 0.001) win.webContents.setZoomFactor(z);
+}
 function createMain() {
+  const wa = screen.getPrimaryDisplay().workArea;
   main = new BrowserWindow({
-    width: 1500, height: 950, minWidth: 900, minHeight: 600,
+    x: wa.x, y: wa.y, width: Math.min(wa.width, 1600), height: Math.min(wa.height, 1000), minWidth: Math.min(900, wa.width), minHeight: Math.min(560, wa.height),
     backgroundColor: "#0f1419", title: APP_TITLE, icon: ICON, show: false,
     webPreferences: {
       preload: PRELOAD,
@@ -91,7 +103,9 @@ function createMain() {
       backgroundThrottling: false
     }
   });
-  main.once("ready-to-show", () => { main.maximize(); main.show(); });
+  main.once("ready-to-show", () => { main.maximize(); fitZoom(main); main.show(); });
+  main.on("moved", () => fitZoom(main));
+  main.webContents.on("did-finish-load", () => fitZoom(main));
   main.on("page-title-updated", (e) => { e.preventDefault(); main.setTitle(APP_TITLE); });
 
   // окна выходов: window.open("", "maskgen_d_<id>" — на дисплей | "maskgen_w_<id>" — окно для проверки, "popup,left,top,width,height")
@@ -161,6 +175,8 @@ function selftest(dir) {
       await js("document.getElementById('allOff').click()");
       await new Promise((r) => setTimeout(r, 1000));
       out.afterAllOff = [...outs.values()].filter((x) => !x.isDestroyed() && x.isVisible()).length;
+      out.updateKind = updateKind();
+      out.version = await js("document.getElementById('mgVer').textContent");
       out.ok = out.boot === "ok" && out.outputOnDisplay && out.afterAllOff === 0;
     } catch (e) { out.error = String(e && e.stack || e); }
     done();
@@ -169,6 +185,54 @@ function selftest(dir) {
 
 ipcMain.on("mg-place", (e, name, b) => placeOut(outs.get(name), b));
 ipcMain.on("mg-identify", () => identify());
+
+// ---- 1.1.0: ОБНОВЛЕНИЕ. Windows (установленная) — тихо ставит новый установщик поверх и перезапускается;
+// без установки — новая версия рядом со старой и запускается; Mac — DMG в «Загрузки» и открывается.
+const updateKind = () => MAC ? "mac" : process.env.PORTABLE_EXECUTABLE_DIR ? "portable" : "setup";
+ipcMain.handle("mg-update-kind", () => updateKind());
+async function download(url, dest, onProg) {
+  const r = await net.fetch(url, { redirect: "follow", cache: "no-store" });
+  if (!r.ok) throw new Error("ответ сервера " + r.status);
+  const total = +r.headers.get("content-length") || 0, fs = require("fs"), tmp = dest + ".part";
+  const out = fs.createWriteStream(tmp), rd = r.body.getReader();
+  let got = 0, last = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    if (!out.write(Buffer.from(value))) await new Promise((res) => out.once("drain", res));
+    got += value.length;
+    const now = Date.now();
+    if (onProg && now - last > 200) { last = now; onProg(total ? got / total : -1); }
+  }
+  await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
+  if (total && got !== total) throw new Error("файл скачался не целиком");
+  fs.renameSync(tmp, dest);
+  if (onProg) onProg(1);
+  return dest;
+}
+ipcMain.handle("mg-update", async (e, u) => {
+  const { spawn } = require("child_process"), os = require("os");
+  const name = String(u && u.name || "").replace(/[\\/:*?"<>|]/g, "_"), url = String(u && u.url || "");
+  if (!/^https:\/\/github\.com\/slavahoh1976-ops\/generator-masok\/releases\/download\//.test(url) || !name) throw new Error("неверная ссылка обновления");
+  const prog = (p) => { try { e.sender.send("mg-update-progress", p); } catch (x) { /* окно закрыто */ } };
+  const kind = updateKind();
+  if (kind === "mac") {
+    const f = await download(url, path.join(app.getPath("downloads"), name), prog);
+    await shell.openPath(f);
+    return "mac";
+  }
+  if (kind === "portable") {
+    const f = await download(url, path.join(process.env.PORTABLE_EXECUTABLE_DIR, name), prog);
+    spawn(f, [], { detached: true, stdio: "ignore" }).unref();
+    setTimeout(() => app.quit(), 500);
+    return "portable";
+  }
+  // установленная: тихая установка поверх (в ту же папку), после неё программа запускается сама
+  const f = await download(url, path.join(os.tmpdir(), name), prog);
+  spawn(f, ["/S", "--updated", "--force-run"], { detached: true, stdio: "ignore" }).unref();
+  setTimeout(() => app.quit(), 500);
+  return "setup";
+});
 ipcMain.handle("mg-displays", () => displaysForPage());
 
 app.on("second-instance", () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });
@@ -186,7 +250,7 @@ app.whenReady().then(() => {
   // «Сохранить в файл» без окна выбора — стандартное окно Windows «Сохранить как»
   session.defaultSession.on("will-download", (e, item) => { item.setSaveDialogOptions({ title: "Сохранить" }); });
   screen.on("display-removed", () => { hideLost(); setTimeout(sendDisplays, 300); });
-  for (const ev of ["display-added", "display-metrics-changed"]) screen.on(ev, () => setTimeout(sendDisplays, 300));
+  for (const ev of ["display-added", "display-metrics-changed"]) screen.on(ev, () => setTimeout(() => { sendDisplays(); fitZoom(main); }, 300));
   createMain();
 });
 app.on("window-all-closed", () => app.quit());

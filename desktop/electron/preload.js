@@ -24,7 +24,11 @@ window.getScreenDetails = async () => { await ready; return details; };
 window.MG_NATIVE = {
   platform: "windows",
   place: (name, b) => ipcRenderer.send("mg-place", String(name), { x: b.x | 0, y: b.y | 0, width: b.width | 0, height: b.height | 0 }),
-  identify: () => ipcRenderer.send("mg-identify")
+  identify: () => ipcRenderer.send("mg-identify"),
+  // 1.1.0: обновление
+  updateKind: () => ipcRenderer.invoke("mg-update-kind"),
+  update: (u) => ipcRenderer.invoke("mg-update", { url: String(u.url), name: String(u.name), kind: String(u.kind) }),
+  onUpdateProgress: (fn) => { ipcRenderer.removeAllListeners("mg-update-progress"); ipcRenderer.on("mg-update-progress", (e, p) => fn(p)); }
 };
 // разрешение «Управление окнами» в оболочке есть всегда — программа найдёт дисплеи сама, без кнопки
 if (navigator.permissions && navigator.permissions.query) {
