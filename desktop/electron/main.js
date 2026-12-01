@@ -36,24 +36,47 @@ function sendDisplays() {
   if (main && !main.isDestroyed()) main.webContents.send("mg-displays", displaysForPage());
 }
 
-// окно точно на дисплее (координаты страницы — те же, что у Electron: логические пиксели Windows)
+// окно точно на дисплее (координаты страницы — те же, что у Electron: логические пиксели системы)
 function displayAt(b) {
   return screen.getAllDisplays().find((d) => d.bounds.x === b.x && d.bounds.y === b.y && d.bounds.width === b.width && d.bounds.height === b.height) || null;
 }
+// ВЫВОД НА ДИСПЛЕЙ, как у Resolume: окно без рамки ровно по границам дисплея, поверх всего (панели задач, меню Mac),
+// не в панели задач и не в Alt+Tab, фокус не забирает. Системный «полный экран» не нужен — он и давал «просто окно».
+const onDisp = new Map(); // окно выхода → id дисплея, на котором оно стоит
 function placeOut(win, b) {
   if (!win || win.isDestroyed()) return;
   const d = displayAt(b) || screen.getDisplayMatching(b);
-  if (MAC) {
-    // Mac: «простой» полный экран — без отдельного рабочего стола (Space) и анимации; меню и Dock прячутся
-    if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
-    win.setBounds(d.bounds);
-    win.setSimpleFullScreen(true);
-  } else {
-    if (win.isFullScreen()) win.setFullScreen(false);
-    win.setBounds(d.bounds);
-    win.setFullScreen(true);
+  if (win.isFullScreen()) win.setFullScreen(false);
+  if (MAC && win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+  win.setAlwaysOnTop(true, "screen-saver");
+  if (MAC) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.setBounds(d.bounds, false);
+  onDisp.set(win, d.id);
+  if (!win.isVisible()) win.showInactive();
+  // Windows иногда подправляет окно при показе — ставим ещё раз
+  setTimeout(() => { if (!win.isDestroyed()) win.setBounds(d.bounds, false); }, 150);
+}
+// дисплей отключили — его окно убираем сразу (иначе система «уронит» его на главный экран поверх программы)
+function hideLost() {
+  const ids = new Set(screen.getAllDisplays().map((d) => d.id));
+  for (const [win, id] of onDisp) {
+    if (win.isDestroyed()) { onDisp.delete(win); continue; }
+    if (!ids.has(id)) { win.hide(); onDisp.delete(win); }
   }
-  win.show();
+}
+// «Показать номера дисплеев»: крупный номер и имя на каждом дисплее на 3 секунды
+function identify() {
+  const prim = screen.getPrimaryDisplay().id;
+  screen.getAllDisplays().forEach((d, i) => {
+    const w = new BrowserWindow({ ...d.bounds, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, resizable: false, show: false, enableLargerThanScreen: true });
+    w.setAlwaysOnTop(true, "screen-saver");
+    w.setIgnoreMouseEvents(true);
+    const txt = String(i + 1), sub = (d.label || "Дисплей") + " · " + Math.round(d.bounds.width * d.scaleFactor) + "×" + Math.round(d.bounds.height * d.scaleFactor) + (d.id === prim ? " · здесь программа" : "");
+    const html = '<html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);font-family:system-ui,sans-serif"><div style="text-align:center;color:#fff;text-shadow:0 0 30px #000"><div style="font-size:38vh;font-weight:900;line-height:1">' + txt + '</div><div style="font-size:4vh;font-weight:700;background:#0f5ef0;padding:.4em .9em;border-radius:.6em;display:inline-block">' + sub.replace(/</g, "&lt;") + "</div></div></body></html>";
+    w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+    w.once("ready-to-show", () => { w.setBounds(d.bounds, false); w.showInactive(); });
+    setTimeout(() => { if (!w.isDestroyed()) w.close(); }, 3000);
+  });
 }
 
 function createMain() {
@@ -71,29 +94,31 @@ function createMain() {
   main.once("ready-to-show", () => { main.maximize(); main.show(); });
   main.on("page-title-updated", (e) => { e.preventDefault(); main.setTitle(APP_TITLE); });
 
-  // окна выходов: window.open("", "maskgen_<id>", "popup,left,top,width,height")
+  // окна выходов: window.open("", "maskgen_d_<id>" — на дисплей | "maskgen_w_<id>" — окно для проверки, "popup,left,top,width,height")
   main.webContents.setWindowOpenHandler(({ url, frameName, features }) => {
     if (/^https?:/i.test(url)) { shell.openExternal(url); return { action: "deny" }; }
-    if (!String(frameName || "").startsWith("maskgen_")) return { action: "deny" };
+    const name = String(frameName || "");
+    if (!name.startsWith("maskgen_")) return { action: "deny" };
     const f = {};
     String(features || "").split(",").forEach((kv) => { const [k, v] = kv.split("="); if (k) f[k.trim()] = v === undefined ? true : +v; });
     const b = { x: f.left | 0, y: f.top | 0, width: f.width || 960, height: f.height || 540 };
-    const onDisplay = !!displayAt(b);
-    return {
-      action: "allow",
-      overrideBrowserWindowOptions: {
-        x: b.x, y: b.y, width: b.width, height: b.height,
-        frame: !onDisplay, fullscreen: onDisplay && !MAC, simpleFullscreen: onDisplay && MAC, autoHideMenuBar: true,
-        backgroundColor: "#000000", icon: ICON, title: "Выход — " + APP_TITLE,
-        webPreferences: { backgroundThrottling: false, spellcheck: false }
-      }
-    };
+    const web = { backgroundThrottling: false, spellcheck: false };
+    if (name.startsWith("maskgen_d_")) {
+      // на дисплей: без рамки, скрыто — покажет placeOut, когда поставит ровно на дисплей
+      return { action: "allow", overrideBrowserWindowOptions: {
+        x: b.x, y: b.y, width: b.width, height: b.height, show: false, frame: false, resizable: false, movable: false,
+        minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, hasShadow: false,
+        enableLargerThanScreen: true, alwaysOnTop: true, backgroundColor: "#000000", title: "Выход — " + APP_TITLE, webPreferences: web } };
+    }
+    return { action: "allow", overrideBrowserWindowOptions: {
+      x: b.x || undefined, y: b.y || undefined, width: b.width, height: b.height, frame: true, autoHideMenuBar: true,
+      backgroundColor: "#000000", icon: ICON, title: "Выход — " + APP_TITLE, webPreferences: web } };
   });
   main.webContents.on("did-create-window", (win, d) => {
     const name = d.frameName;
     outs.set(name, win);
     win.setMenuBarVisibility(false);
-    win.on("closed", () => { if (outs.get(name) === win) outs.delete(name); });
+    win.on("closed", () => { if (outs.get(name) === win) outs.delete(name); onDisp.delete(win); });
   });
 
   main.on("closed", () => {
@@ -119,19 +144,31 @@ function selftest(dir) {
       out.footer = await js("document.querySelector('footer').textContent");
       out.displays = displaysForPage().map((d) => d.label + " " + d.width + "x" + d.height + " @" + d.devicePixelRatio);
       out.masks = await js("[...document.querySelectorAll('#thumbs figcaption')].map(x => x.textContent)");
-      await js("document.getElementById('openAll').click()");
+      // вывод на дисплей, как у Resolume: устройство «Дисплей 1» → окно без рамки ровно по дисплею, поверх всего
+      await js("document.querySelector('nav [data-tab=outs]').click()");
+      await new Promise((r) => setTimeout(r, 500));
+      await js("(() => { const s = document.querySelector('#tOuts tbody tr select'); s.value = 's0'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
       await new Promise((r) => setTimeout(r, 2500));
+      const d0 = screen.getAllDisplays()[0];
+      const w = [...outs.entries()].find(([n, x]) => n.startsWith("maskgen_d_") && !x.isDestroyed());
+      out.display = w ? { visible: w[1].isVisible(), bounds: w[1].getBounds(), displayBounds: d0.bounds, onTop: w[1].isAlwaysOnTop(), frameless: true } : null;
+      out.outputOnDisplay = !!(w && w[1].isVisible() && JSON.stringify(w[1].getBounds()) === JSON.stringify(d0.bounds) && w[1].isAlwaysOnTop());
+      out.outState = await js("document.querySelector('#tOuts tbody tr td:nth-child(5)').textContent");
       out.outputWindows = outs.size;
       await js("document.getElementById('play').click()");
       await new Promise((r) => setTimeout(r, 5000));
       out.state = await js("document.getElementById('state').textContent");
-      out.ok = out.boot === "ok" && out.outputWindows > 0;
+      await js("document.getElementById('allOff').click()");
+      await new Promise((r) => setTimeout(r, 1000));
+      out.afterAllOff = [...outs.values()].filter((x) => !x.isDestroyed() && x.isVisible()).length;
+      out.ok = out.boot === "ok" && out.outputOnDisplay && out.afterAllOff === 0;
     } catch (e) { out.error = String(e && e.stack || e); }
     done();
   });
 }
 
 ipcMain.on("mg-place", (e, name, b) => placeOut(outs.get(name), b));
+ipcMain.on("mg-identify", () => identify());
 ipcMain.handle("mg-displays", () => displaysForPage());
 
 app.on("second-instance", () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });
@@ -148,7 +185,8 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler(() => true);
   // «Сохранить в файл» без окна выбора — стандартное окно Windows «Сохранить как»
   session.defaultSession.on("will-download", (e, item) => { item.setSaveDialogOptions({ title: "Сохранить" }); });
-  for (const ev of ["display-added", "display-removed", "display-metrics-changed"]) screen.on(ev, () => setTimeout(sendDisplays, 300));
+  screen.on("display-removed", () => { hideLost(); setTimeout(sendDisplays, 300); });
+  for (const ev of ["display-added", "display-metrics-changed"]) screen.on(ev, () => setTimeout(sendDisplays, 300));
   createMain();
 });
 app.on("window-all-closed", () => app.quit());

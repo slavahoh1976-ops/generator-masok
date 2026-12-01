@@ -39,6 +39,7 @@ button,input,select{font:inherit;color:inherit}
 .unit{color:var(--muted)}
 .cabsw{width:22px;height:16px;border-radius:4px;border:1px solid #3b4d5e;flex:none}
 .resv{font-family:var(--num);font-weight:700;color:var(--accent)}
+.b.onoff{min-width:52px;color:var(--muted)}.b.onoff.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:800}
 .b.arm{background:var(--export);border-color:var(--export);color:#fff;font-weight:700}
 .b.rp{margin-left:8px;color:var(--muted)}.b.rp.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}.b.sq{width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
 input[type=text],input[type=number],select{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
@@ -107,7 +108,7 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
   <div class="hd-right">
     <span class="state" id="state">Остановлено</span>
     <label>Кадры <select id="fps"><option value="25">25</option><option value="30">30</option><option value="50">50</option><option value="60">60</option></select></label>
-    <button class="b" id="openAll" title="Открыть окна всех выходов (на своих дисплеях)">Открыть выходы</button>
+    <button class="b" id="openAll" title="Вывести все включённые выходы на их дисплеи">Вывести на дисплеи</button>
     <button class="b go" id="play">▶ Старт</button>
   </div>
 </header>
@@ -129,10 +130,10 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
   <!-- ВЫХОДЫ -->
   <section data-pane="outs" hidden>
     <div class="card"><h2>Выходы</h2><div class="in">
-      <p class="hint">Выход настраивается заранее — даже если дисплея ещё нет. Укажите, какой дисплей ему соответствует: когда он появится в системе, окно выхода само встанет на него (как Advanced Output в Resolume). Нужен Chrome или Edge.</p>
-      <div class="row"><button class="b acc" id="findScr">Найти дисплеи</button><span class="hint" id="scrState"></span></div>
-      <table id="tOuts"><thead><tr><th></th><th>Имя</th><th>Разрешение (px)</th><th>Дисплей</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table>
-      <div class="row"><button class="b" id="addOut">+ выход</button><select id="addOutRes" title="Разрешение нового выхода"></select><span class="hint">Окно выхода: двойной щелчок или F — во весь экран, Esc — выйти. Разрешение выхода — как у дисплея или процессора.</span></div>
+      <p class="hint">Как Advanced Output в Resolume: у выхода выбирается <b>устройство</b>. Дисплей (монитор, проектор, LED-процессор) выход занимает целиком — без рамки, поверх всего, 1:1 от левого верхнего угла, разрешение берётся от дисплея. Выход можно настроить заранее: когда дисплей подключат, выход выведется на него сам; отключат — окно уберётся. Один дисплей — один выход.</p>
+      <div class="row"><button class="b acc" id="findScr">Найти дисплеи</button><button class="b" id="identScr" hidden title="На каждый дисплей — крупный номер и имя на 3 секунды">Показать номера дисплеев</button><button class="b acc" id="outsGo" hidden>Вывести на дисплеи</button><button class="b" id="allOff" title="Ctrl+Shift+D (⌘+Shift+D на Mac)">Выключить все · Ctrl+Shift+D</button><span class="hint" id="scrState"></span></div>
+      <table id="tOuts"><thead><tr><th>Вывод</th><th>Имя</th><th>Устройство</th><th>Разрешение (px)</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row"><button class="b" id="addOut">+ выход</button><select id="addOutRes" title="Разрешение нового виртуального выхода"></select><span class="hint">Если выход закрыл программу — Ctrl+Shift+D (⌘+Shift+D на Mac) выключит все выходы.</span></div>
     </div></div>
   </section>
   <!-- РАСКЛАДКА -->
@@ -160,7 +161,7 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
     <button class="b" id="newProj">Новый</button><button class="b" id="resetProj" title="Сбросить всё: одна маска, один выход, окна выходов закрываются">Сбросить</button><span class="hint" id="projMsg">Проект сохраняется в этом браузере сам; файл — чтобы перенести на другой компьютер.</span>
   </div></div></div>
 </main>
-<footer>Генератор масок 1.0.7 · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
+<footer>Генератор масок 1.0.8 · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
 <div id="ledAppHost" aria-hidden="true" inert style="position:fixed;left:-40000px;top:0;width:1600px;height:1000px;overflow:hidden;pointer-events:none;contain:strict">
 <div class="app">
   <aside class="panel" id="panel">
@@ -29944,7 +29945,7 @@ window.addEventListener("keydown", (e) => {
   const uid = () => Math.random().toString(36).slice(2, 9);
   const fresh = () => {
     const m = { id: uid(), name: "screen 1", cab: "", cols: 10, rows: 5, gen: "pacman", bg: true, text: "" };
-    return { v: 1, fps: 50, dur: 10, guides: false, masks: [m], outs: [{ id: uid(), name: "Выход 1", w: 1920, h: 1080, screen: "", place: [{ mask: m.id, x: 0, y: 0, on: true }] }] };
+    return { v: 1, fps: 50, dur: 10, guides: false, masks: [m], outs: [{ id: uid(), name: "Выход 1", w: 1920, h: 1080, dev: "virtual", on: true, place: [{ mask: m.id, x: 0, y: 0, on: true }] }] };
   };
   let P = null;
   function load() {
@@ -30075,88 +30076,164 @@ window.addEventListener("keydown", (e) => {
     A.preview(1400, 800).forEach((p, i) => { const m = P.masks[i]; if (m) { const im = new Image(); im.src = p.url; thumbCache[m.id] = im; } }); // для раскладки — покрупнее
   }
 
-  // ---- ДИСПЛЕИ (Window Management API: Chrome / Edge)
-  let SD = null;
-  const scrLabel = (s, i) => (s.label || "Дисплей " + (i + 1)) + " · " + Math.round(s.width * (s.devicePixelRatio || 1)) + "×" + Math.round(s.height * (s.devicePixelRatio || 1));
-  const scrKey = (s, i) => s.label || "Дисплей " + (i + 1);
+  // ---- ВЫХОДЫ — как Advanced Output в Resolume (1.0.8)
+  // У выхода есть УСТРОЙСТВО: «виртуальный» (никуда не выводит), «окно» (для проверки) или ДИСПЛЕЙ.
+  // Дисплей занимается целиком: окно без рамки ровно по границам дисплея, поверх всего (и панели задач / меню Mac),
+  // курсор скрыт, фокус не забирает. Разрешение выхода = разрешение дисплея. Один дисплей — один выход
+  // (назначили занятый — тот выход становится виртуальным). Дисплей пропал — его окно сразу убирается;
+  // появился — выход сам выводится на него. При запуске включённые выходы сами встают на свои дисплеи.
+  // Ctrl+Shift+D (⌘+Shift+D) — выключить все выходы.
+  const NATIVE = !!window.MG_NATIVE;
+  let SD = null, pendingGesture = false;
+  const physW = (s) => Math.round(s.width * (s.devicePixelRatio || 1)), physH = (s) => Math.round(s.height * (s.devicePixelRatio || 1));
   function screens() { return SD ? Array.from(SD.screens) : []; }
-  function findScreen(o) { if (!o.screen) return null; const L = screens(); const i = L.findIndex((s, k) => scrKey(s, k) === o.screen); return i >= 0 ? L[i] : null; }
-  async function findScreens() {
-    if (!("getScreenDetails" in window)) { $("scrState").textContent = "Этот браузер не умеет выбирать дисплеи — откройте в Chrome или Edge. Окно выхода можно перетащить на дисплей вручную."; return; }
-    try {
-      SD = await window.getScreenDetails();
-      SD.addEventListener("screenschange", onScreens);
-      $("scrState").textContent = "Дисплеев: " + SD.screens.length + ". Подключение и отключение отслеживается.";
-      onScreens();
-    } catch (e) { $("scrState").textContent = "Нет доступа к дисплеям — разрешите «Управление окнами» для этой страницы в браузере."; }
+  const scrName = (s, i) => (s.label || "Дисплей") ;
+  const scrText = (s, i) => "Дисплей " + (i + 1) + " · " + scrName(s, i) + " · " + physW(s) + "×" + physH(s) + (s.isPrimary ? " · здесь программа" : "");
+  const scrMem = (s) => ({ id: s.id != null ? String(s.id) : "", label: s.label || "", pw: physW(s), ph: physH(s), left: s.left, top: s.top });
+  // старые проекты: o.screen (имя дисплея) → устройство «дисплей»
+  function normOut(o) {
+    if (o.dev === undefined) { o.dev = o.screen ? "display" : "virtual"; if (o.screen) o.disp = { id: "", label: o.screen, pw: o.w, ph: o.h }; delete o.screen; }
+    if (o.on === undefined) o.on = true;
+    return o;
   }
-  // дисплей появился или пропал: окна выходов переезжают сами
-  function onScreens() {
-    for (const o of P.outs) {
-      const s = findScreen(o), w = wins[o.id];
-      if (s && w && !w.closed) place(w, s);
+  // какой подключённый дисплей принадлежит выходу: id → имя+разрешение+место → имя+разрешение → имя (без чужих)
+  function matchAll() {
+    const L = screens(), taken = new Set(), map = new Map();
+    const outs = P.outs.filter((o) => normOut(o).dev === "display" && o.disp);
+    const passes = [
+      (s, d) => d.id && String(s.id) === d.id,
+      (s, d) => s.label === d.label && physW(s) === d.pw && physH(s) === d.ph && s.left === d.left && s.top === d.top,
+      (s, d) => s.label === d.label && physW(s) === d.pw && physH(s) === d.ph,
+      (s, d) => !!d.label && s.label === d.label
+    ];
+    for (const ok of passes) for (const o of outs) {
+      if (map.has(o.id)) continue;
+      const s = L.find((x, i) => !taken.has(i) && ok(x, o.disp));
+      if (s) { taken.add(L.indexOf(s)); map.set(o.id, s); }
     }
-    drawOuts();
+    return map;
   }
-  function place(w, s) {
-    // 1.0.6: версия для Windows — окно выхода ставит сама оболочка: без рамки, во весь экран на нужном дисплее
-    if (window.MG_NATIVE && w.name) { window.MG_NATIVE.place(w.name, { x: s.left, y: s.top, width: s.width, height: s.height }); return; }
-    try { w.moveTo(s.availLeft != null ? s.left : s.left, s.top); w.resizeTo(s.width, s.height); } catch (e) { /* окно не даёт двигать */ }
+  let MATCH = new Map();
+  const findScreen = (o) => MATCH.get(o.id) || null;
+  async function findScreens() {
+    if (!("getScreenDetails" in window)) { $("scrState").textContent = "Этот браузер не видит дисплеи — откройте в Chrome или Edge, либо поставьте программу для Windows / Mac."; return; }
+    try {
+      if (!SD) { SD = await window.getScreenDetails(); SD.addEventListener("screenschange", () => sync(false)); }
+      sync(false);
+    } catch (e) { $("scrState").textContent = "Нет доступа к дисплеям — разрешите странице «Управление окнами» (значок слева от адреса)."; }
   }
 
-  // ---- ОКНА ВЫХОДОВ
+  // ---- окна выходов
   const wins = {};
+  const winName = (o) => "maskgen_" + (o.dev === "display" ? "d_" : "w_") + o.id;
   function outDoc(w, o) {
     const d = w.document;
     d.open();
-    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>html,body{margin:0;background:#000;overflow:hidden;cursor:none}canvas{position:absolute;left:0;top:0;image-rendering:pixelated}#t{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:16px system-ui,sans-serif;color:#8c9bab;background:rgba(15,20,25,.85);border:1px solid #2b3946;border-radius:10px;padding:12px 16px;text-align:center;cursor:default}</style></head><body><canvas id="c"></canvas><div id="t"></div></body></html>');
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>html,body{margin:0;background:#000;overflow:hidden;cursor:none;height:100%}canvas{position:absolute;left:0;top:0;image-rendering:pixelated}#t{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:16px system-ui,sans-serif;color:#8c9bab;background:rgba(15,20,25,.85);border:1px solid #2b3946;border-radius:10px;padding:12px 16px;text-align:center;cursor:default}</style></head><body><canvas id="c"></canvas><div id="t" hidden></div></body></html>');
     d.close();
-    d.title = o.name + " · " + o.w + "×" + o.h + " — Генератор масок";
     const cv = d.getElementById("c"), tip = d.getElementById("t");
-    const fit = () => {
-      cv.width = o.w;
-      cv.height = o.h;
+    const x = { w, cv, ctx: cv.getContext("2d"), name: w.name, dev: o.dev, fit: null };
+    x.fit = () => {
+      const oo = P.outs.find((q) => q.id === o.id) || o;
+      d.title = oo.name + " · " + oo.w + "×" + oo.h + " — Генератор масок";
+      if (cv.width !== oo.w) cv.width = oo.w;
+      if (cv.height !== oo.h) cv.height = oo.h;
       const r = w.devicePixelRatio || 1;
-      cv.style.width = o.w / r + "px"; // 1:1 — один пиксель холста = один пиксель дисплея
-      cv.style.height = o.h / r + "px";
-      const fs = !!d.fullscreenElement;
-      tip.hidden = fs;
-      tip.innerHTML = "<b style='color:#e8eff5'>" + o.name + " · " + o.w + "×" + o.h + "</b><br>Двойной щелчок или F — во весь экран";
+      cv.style.width = oo.w / r + "px"; // 1:1 — пиксель холста = пиксель дисплея, от левого верхнего угла
+      cv.style.height = oo.h / r + "px";
+      // в браузере полный экран на дисплее даёт только щелчок; в программе для Windows / Mac — не нужен
+      const need = !NATIVE && oo.dev === "display" && !d.fullscreenElement;
+      tip.hidden = !need;
+      if (need) tip.innerHTML = "<b style='color:#e8eff5'>" + oo.name + "</b><br>Щёлкните — вывести на весь дисплей";
     };
-    fit();
+    x.fit();
     const full = () => { if (!d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => {}); };
-    d.addEventListener("dblclick", full);
-    d.addEventListener("keydown", (e) => { if (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А") full(); });
-    d.addEventListener("fullscreenchange", fit);
-    w.addEventListener("resize", fit);
-    return { w, cv, ctx: cv.getContext("2d"), fit };
+    d.addEventListener("click", () => { if (!NATIVE && x.dev === "display") full(); });
+    d.addEventListener("dblclick", () => { if (!NATIVE && x.dev === "window") full(); });
+    d.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.code === "KeyD")) { e.preventDefault(); allOff(); }
+      else if (x.dev === "window" && (e.key === "f" || e.key === "F" || e.key === "а" || e.key === "А")) full();
+    });
+    d.addEventListener("fullscreenchange", x.fit);
+    w.addEventListener("resize", x.fit);
+    return x;
   }
-  function openOut(o) {
-    const s = findScreen(o);
-    const feat = s ? "popup,left=" + s.left + ",top=" + s.top + ",width=" + s.width + ",height=" + s.height : "popup,width=" + Math.min(1280, Math.round(o.w / 2)) + ",height=" + Math.min(800, Math.round(o.h / 2) + 40);
-    let w = wins[o.id] && !wins[o.id].w.closed ? wins[o.id].w : null;
-    if (!w) {
-      w = window.open("", "maskgen_" + o.id, feat);
-      if (!w) { $("state").textContent = "Браузер не дал открыть окно — разрешите всплывающие окна для этой страницы"; return; }
-      wins[o.id] = outDoc(w, o);
+  const isOpen = (o) => { const x = wins[o.id]; return !!(x && !x.w.closed); };
+  function closeOut(o) { const x = wins[o.id]; if (x) { try { if (!x.w.closed) x.w.close(); } catch (e) { /* уже закрыто */ } } delete wins[o.id]; }
+  // открыть окно (true — получилось; в браузере без щелчка откроется не всегда)
+  function openWin(o, s) {
+    let x = wins[o.id];
+    if (x && (x.w.closed || x.dev !== o.dev)) { closeOut(o); x = null; }
+    if (!x) {
+      const feat = s
+        ? "popup" + (NATIVE ? "" : ",fullscreen") + ",left=" + s.left + ",top=" + s.top + ",width=" + s.width + ",height=" + s.height
+        : "popup,width=" + Math.min(1280, Math.round(o.w / 2)) + ",height=" + Math.min(800, Math.round(o.h / 2) + 40);
+      const w = window.open("", winName(o), feat);
+      if (!w) return false;
+      x = wins[o.id] = outDoc(w, o);
     }
-    if (s) {
-      place(w, s);
-      // во весь экран на нужном дисплее (браузер может попросить один щелчок в окне выхода)
-      if (!window.MG_NATIVE) try { w.document.documentElement.requestFullscreen({ screen: s }).catch(() => {}); } catch (e) { /* нет поддержки */ }
+    if (s) putOnDisplay(x, s);
+    return true;
+  }
+  function putOnDisplay(x, s) {
+    if (NATIVE) { window.MG_NATIVE.place(x.name, { x: s.left, y: s.top, width: s.width, height: s.height }); return; }
+    try { x.w.moveTo(s.left, s.top); x.w.resizeTo(s.width, s.height); } catch (e) { /* окно не даёт двигать */ }
+    try { if (!x.w.document.fullscreenElement) x.w.document.documentElement.requestFullscreen({ screen: s }).catch(() => x.fit()); } catch (e) { x.fit(); }
+  }
+
+  // ---- главное: привести окна в соответствие с настройкой выходов и подключёнными дисплеями
+  // gesture = вызвано щелчком пользователя (браузер только тогда даёт открыть окно)
+  function sync(gesture) {
+    P.outs.forEach(normOut);
+    MATCH = matchAll();
+    pendingGesture = false;
+    for (const o of P.outs) {
+      const s = findScreen(o);
+      if (o.dev === "display" && s) { // разрешение выхода — от дисплея
+        const pw = physW(s), ph = physH(s);
+        if (o.w !== pw || o.h !== ph) { o.w = pw; o.h = ph; }
+        o.disp = scrMem(s);
+      }
+      const want = o.on && (o.dev === "window" || (o.dev === "display" && !!s));
+      if (!want) { if (isOpen(o)) closeOut(o); continue; }
+      if (isOpen(o) && wins[o.id].dev === o.dev) { if (s) putOnDisplay(wins[o.id], s); wins[o.id].fit(); continue; }
+      if (NATIVE || gesture) { if (!openWin(o, s)) pendingGesture = true; }
+      else pendingGesture = true;
     }
+    save();
+    const L = screens();
+    $("scrState").textContent = SD ? "Дисплеев: " + L.length + (NATIVE ? " — подключение и отключение отслеживается само." : " — подключение и отключение отслеживается.") : "";
+    $("findScr").hidden = NATIVE || !!SD;
+    $("identScr").hidden = !NATIVE;
+    const b = $("outsGo");
+    b.hidden = !pendingGesture;
     drawOuts();
   }
-  function closeOut(o) { const x = wins[o.id]; if (x && !x.w.closed) x.w.close(); delete wins[o.id]; drawOuts(); }
-  function outState(o) {
-    const x = wins[o.id], open = x && !x.w.closed, s = findScreen(o);
-    if (open && s) return ["on", "на дисплее " + o.screen];
-    if (open) return ["on", "окно открыто" + (o.screen ? " · ждёт дисплей «" + o.screen + "»" : "")];
-    if (o.screen && !s && SD) return ["wait", "дисплея «" + o.screen + "» нет — ждёт"];
-    if (o.screen && s) return ["wait", "дисплей есть — нажмите «Открыть»"];
-    return ["", "виртуальный, не открыт"];
+  function allOff() { for (const o of P.outs) o.on = false; sync(false); $("state").textContent = "Все выходы выключены (Ctrl+Shift+D)"; }
+  function setDev(o, v) {
+    if (v === "virtual" || v === "window") { o.dev = v; }
+    else {
+      const L = screens(), s = L[+v.slice(1)];
+      if (!s) return;
+      const mem = scrMem(s);
+      // один дисплей — один выход: у другого выхода этот дисплей снимается (он становится виртуальным)
+      for (const q of P.outs) if (q !== o && q.dev === "display" && findScreen(q) === s) { q.dev = "virtual"; closeOut(q); }
+      o.dev = "display"; o.disp = mem; o.on = true;
+    }
+    closeOut(o);
+    changed("pos");
+    sync(true);
   }
-  // 1.0.5: стандартные разрешения виртуальных выходов
+  function outState(o) {
+    if (!o.on) return ["", "выключен"];
+    if (o.dev === "virtual") return ["", "виртуальный — только в раскладке, никуда не выводит"];
+    if (o.dev === "window") return isOpen(o) ? ["on", "окно открыто (для проверки)"] : ["wait", "окно не открыто — нажмите «Вывести на дисплеи»"];
+    const s = findScreen(o);
+    if (!s) return ["wait", "ждёт дисплей «" + ((o.disp && o.disp.label) || "?") + "» — выведет сам, когда его подключат"];
+    if (isOpen(o)) return ["on", "выводит на дисплей " + (screens().indexOf(s) + 1) + " · " + physW(s) + "×" + physH(s) + (running ? "" : " · запустите «Генерацию»")];
+    return ["wait", "дисплей подключён — нажмите «Вывести на дисплеи»"];
+  }
+  // 1.0.5: стандартные разрешения (для виртуального выхода и окна)
   const OUT_STD = [[1280, 720, "HD"], [1920, 1080, "Full HD"], [1920, 1200, "WUXGA"], [2560, 1080, "UW-FHD"], [2560, 1440, "QHD"], [2560, 1600, "WQXGA"],
     [3840, 1080, "2× Full HD"], [3840, 2160, "4K UHD"], [3840, 2400, "WQUXGA"], [4096, 2160, "4K DCI"], [7680, 4320, "8K"]];
   const stdOpts = () => OUT_STD.map((r) => [r[0] + "x" + r[1], r[0] + "×" + r[1] + " · " + r[2]]);
@@ -30166,23 +30243,29 @@ window.addEventListener("keydown", (e) => {
     tb.textContent = "";
     const L = screens();
     P.outs.forEach((o, i) => {
-      const [k, t] = outState(o), open = wins[o.id] && !wins[o.id].w.closed;
-      const opts = [["", "— не выбран (виртуальный) —"]].concat(L.map((s, j) => [scrKey(s, j), scrLabel(s, j)]));
-      if (o.screen && !opts.some((q) => q[0] === o.screen)) opts.push([o.screen, o.screen + " (сейчас не подключён)"]);
+      normOut(o);
+      const [k, t] = outState(o), s = findScreen(o);
+      const opts = [["virtual", "Виртуальный — без вывода"], ["window", "Окно — для проверки"]].concat(L.map((x, j) => {
+        const owner = P.outs.find((q) => q !== o && q.dev === "display" && findScreen(q) === x);
+        return ["s" + j, scrText(x, j) + (owner ? " — занят: " + owner.name : "")];
+      }));
+      let cur = o.dev;
+      if (o.dev === "display") { if (s) cur = "s" + L.indexOf(s); else { cur = "lost"; opts.push(["lost", ((o.disp && o.disp.label) || "Дисплей") + " · " + o.w + "×" + o.h + " — не подключён"]); } }
+      const resCell = o.dev === "display"
+        ? el("td", {}, [el("span", { class: "resv", text: o.w + "×" + o.h }), el("span", { class: "hint", text: " от дисплея" })])
+        : el("td", {}, [sel([["", "Своё"]].concat(stdOpts()), stdOf(o), (e) => { if (!e.target.value) return; const [w, h] = e.target.value.split("x").map(Number); o.w = w; o.h = h; refit(o); changed("pos"); }), " ",
+            num(o.w, 16, 16384, (v) => { o.w = v; refit(o); changed("pos"); }), " × ", num(o.h, 16, 16384, (v) => { o.h = v; refit(o); changed("pos"); })]);
       tb.appendChild(el("tr", {}, [
-        el("td", { text: String(i + 1) }),
-        el("td", {}, [el("input", { type: "text", value: o.name, style: "width:150px", on: { change: (e) => { o.name = e.target.value.trim() || o.name; changed("pos"); } } })]),
-        el("td", {}, [sel([["", "Своё"]].concat(stdOpts()), stdOf(o), (e) => { if (!e.target.value) return; const [w, h] = e.target.value.split("x").map(Number); o.w = w; o.h = h; refit(o); changed("pos"); }), " ",
-          num(o.w, 16, 16384, (v) => { o.w = v; refit(o); changed("pos"); }), " × ", num(o.h, 16, 16384, (v) => { o.h = v; refit(o); changed("pos"); }),
-          L.length ? el("button", { class: "b sm", title: "Взять разрешение выбранного дисплея", text: "как у дисплея", style: "margin-left:6px", on: { click: () => { const s = findScreen(o); if (s) { o.w = Math.round(s.width * (s.devicePixelRatio || 1)); o.h = Math.round(s.height * (s.devicePixelRatio || 1)); refit(o); changed("pos"); } } } }) : null]),
-        el("td", {}, [sel(opts, o.screen || "", (e) => { o.screen = e.target.value; changed("pos"); onScreens(); })]),
+        el("td", {}, [el("button", { class: "b sm onoff" + (o.on ? " on" : ""), "aria-pressed": o.on ? "true" : "false", title: o.on ? "Выключить выход" : "Включить выход", text: o.on ? "ВКЛ" : "выкл", on: { click: () => { o.on = !o.on; changed("pos"); sync(true); } } })]),
+        el("td", {}, [el("input", { type: "text", value: o.name, style: "width:140px", "aria-label": "Имя выхода", on: { change: (e) => { o.name = e.target.value.trim() || o.name; refit(o); changed("pos"); } } })]),
+        el("td", {}, [sel(opts, cur, (e) => { if (e.target.value !== "lost") setDev(o, e.target.value); })]),
+        resCell,
         el("td", {}, [el("span", { class: "dot " + k }), t]),
-        el("td", {}, [open ? el("button", { class: "b sm", text: "Закрыть", on: { click: () => closeOut(o) } }) : el("button", { class: "b sm acc", text: "Открыть", on: { click: () => openOut(o) } }),
-          " ", el("button", { class: "b sq", title: "Убрать выход", "aria-label": "Убрать выход " + o.name, text: "✕", disabled: P.outs.length < 2, on: { click: () => { closeOut(o); P.outs.splice(i, 1); if (layId === o.id) layId = P.outs[0].id; changed("pos"); } } })])
+        el("td", {}, [el("button", { class: "b sq", title: "Убрать выход", "aria-label": "Убрать выход " + o.name, text: "✕", disabled: P.outs.length < 2, on: { click: () => { closeOut(o); P.outs.splice(i, 1); if (layId === o.id) layId = P.outs[0].id; changed("pos"); sync(false); } } })])
       ]));
     });
   }
-  function refit(o) { const x = wins[o.id]; if (x && !x.w.closed) { x.w.document.title = o.name + " · " + o.w + "×" + o.h + " — Генератор масок"; x.fit(); } }
+  function refit(o) { const x = wins[o.id]; if (x && !x.w.closed) x.fit(); }
 
   // ---- РАСКЛАДКА: поле выхода, маски 1:1, тянуть, прилипание к краям и соседям
   let layId = null, LV = { s: 0.1, ox: 0, oy: 0 }, drag = null;
@@ -30403,10 +30486,16 @@ window.addEventListener("keydown", (e) => {
     $("dur").onchange = (e) => { P.dur = +e.target.value; changed("gen"); };
     $("guides").onchange = (e) => { P.guides = e.target.checked; changed(); };
     $("play").onclick = () => (running ? stop() : start());
-    $("openAll").onclick = () => { for (const o of P.outs) openOut(o); };
+    const goOuts = async () => { if (!SD && "getScreenDetails" in window) await findScreens(); sync(true); };
+    $("openAll").onclick = goOuts;
+    $("outsGo").onclick = goOuts;
+    $("allOff").onclick = allOff;
+    $("identScr").onclick = () => { if (NATIVE && window.MG_NATIVE.identify) window.MG_NATIVE.identify(); };
+    // Ctrl+Shift+D (⌘+Shift+D) — выключить все выходы, как в Resolume
+    window.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === "KeyD") { e.preventDefault(); allOff(); } }, true);
     $("addMask").onclick = () => { const m = { id: uid(), name: "screen " + (P.masks.length + 1), cab: P.masks.length ? P.masks[P.masks.length - 1].cab : "", wpx: P.masks.length ? P.masks[P.masks.length - 1].wpx : 0, hpx: P.masks.length ? P.masks[P.masks.length - 1].hpx : 0, real: P.masks.length ? P.masks[P.masks.length - 1].real : true, cols: 10, rows: 5, gen: "pacman", bg: true, text: "" }; P.masks.push(m); changed(); };
     { const s = $("addOutRes"); stdOpts().forEach(([v, x]) => s.appendChild(el("option", { value: v, text: x }))); s.value = "1920x1080"; }
-    $("addOut").onclick = () => { const [w, h] = ($("addOutRes").value || "1920x1080").split("x").map(Number); P.outs.push({ id: uid(), name: "Выход " + (P.outs.length + 1), w, h, screen: "", place: [] }); changed("pos"); };
+    $("addOut").onclick = () => { const [w, h] = ($("addOutRes").value || "1920x1080").split("x").map(Number); P.outs.push({ id: uid(), name: "Выход " + (P.outs.length + 1), w, h, dev: "virtual", on: true, place: [] }); changed("pos"); sync(false); };
     $("findScr").onclick = findScreens;
     $("layOut").onchange = (e) => { layId = e.target.value; drawLay(); };
     $("layRow").onclick = () => arrange("row");
@@ -30425,7 +30514,7 @@ window.addEventListener("keydown", (e) => {
     const reset = (what) => {
       if (running) stop();
       for (const o of P.outs) closeOut(o);
-      P = fresh(); P.masks[0].cab = A.defaultType(); changed();
+      P = fresh(); P.masks[0].cab = A.defaultType(); changed(); sync(false);
       projMsg(what + ": одна маска, один выход. Старый проект остался только в файле, если вы его сохраняли.");
     };
     arm($("newProj"), "Точно новый?", () => reset("Новый проект"));
@@ -30450,14 +30539,17 @@ window.addEventListener("keydown", (e) => {
         const d = JSON.parse(await f.text());
         if (!Array.isArray(d.masks) || !Array.isArray(d.outs)) throw new Error("это не проект генератора масок");
         if (running) stop(); for (const o of P.outs) closeOut(o);
-        P = d; P.masks.forEach((m) => { if (!validCab(m)) m.cab = A.defaultType(); }); changed();
+        P = d; P.masks.forEach((m) => { if (!validCab(m)) m.cab = A.defaultType(); }); P.outs.forEach(normOut); changed(); sync(true);
         projMsg("Открыт: " + f.name);
       } catch (x) { projMsg("Не открылось: " + (x && x.message || x), true); }
     };
     layEvents();
     window.addEventListener("beforeunload", () => { for (const id in wins) try { wins[id].w.close(); } catch (e) { /* уже закрыто */ } });
     // разрешение на дисплеи уже дано раньше — подхватываем без вопроса
-    if (navigator.permissions && "getScreenDetails" in window) navigator.permissions.query({ name: "window-management" }).then((r) => { if (r.state === "granted") findScreens(); }).catch(() => {});
+    P.outs.forEach(normOut);
+    if (NATIVE) findScreens();
+    else if (navigator.permissions && "getScreenDetails" in window) navigator.permissions.query({ name: "window-management" }).then((r) => { if (r.state === "granted") findScreens(); else sync(false); }).catch(() => sync(false));
+    else sync(false);
   }
   async function boot() {
     for (let i = 0; i < 400 && !(window.LEDMASK_API && window.LEDMASK_API.live); i++) await new Promise((r) => setTimeout(r, 50));
