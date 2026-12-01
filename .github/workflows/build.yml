@@ -60,11 +60,16 @@ jobs:
           $dir = "$env:RUNNER_TEMP\maskgen-inst"
           $i = Start-Process $setup -ArgumentList "/S", "/D=$dir" -PassThru
           $i.WaitForExit(300000) | Out-Null
-          Start-Sleep 5
+          # установщик может закончить раньше, чем распакует файлы, — ждём программу до 3 минут
+          $exe = "$dir\Generator-Masok.exe"
+          for ($k = 0; $k -lt 90 -and -not (Test-Path $exe); $k++) { Start-Sleep 2 }
+          if (-not (Test-Path $exe)) { $f = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Generator-Masok.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { $exe = $f.FullName } }
+          "Программа: $exe (есть: $(Test-Path $exe))"
+          Start-Sleep 3
           Get-Process "Generator-Masok" -ErrorAction SilentlyContinue | Stop-Process -Force
           $st = "$env:RUNNER_TEMP\selftest"
           $env:MG_SELFTEST = $st
-          $p = Start-Process "$dir\Generator-Masok.exe" -PassThru
+          $p = Start-Process $exe -PassThru
           if (-not $p.WaitForExit(200000)) { $p.Kill() }
           if (Test-Path "$st\selftest.json") { Get-Content "$st\selftest.json"; Copy-Item "$st\selftest.json" selftest-windows.json } else { "НЕТ ОТЧЁТА САМОТЕСТА" }
 

@@ -161,7 +161,7 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
     <button class="b" id="newProj">Новый</button><button class="b" id="resetProj" title="Сбросить всё: одна маска, один выход, окна выходов закрываются">Сбросить</button><span class="hint" id="projMsg">Проект сохраняется в этом браузере сам; файл — чтобы перенести на другой компьютер.</span>
   </div></div></div>
 </main>
-<footer>Генератор масок 1.0.8 · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
+<footer>Генератор масок 1.0.9 · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
 <div id="ledAppHost" aria-hidden="true" inert style="position:fixed;left:-40000px;top:0;width:1600px;height:1000px;overflow:hidden;pointer-events:none;contain:strict">
 <div class="app">
   <aside class="panel" id="panel">
@@ -30129,9 +30129,9 @@ window.addEventListener("keydown", (e) => {
   function outDoc(w, o) {
     const d = w.document;
     d.open();
-    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>html,body{margin:0;background:#000;overflow:hidden;cursor:none;height:100%}canvas{position:absolute;left:0;top:0;image-rendering:pixelated}#t{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:16px system-ui,sans-serif;color:#8c9bab;background:rgba(15,20,25,.85);border:1px solid #2b3946;border-radius:10px;padding:12px 16px;text-align:center;cursor:default}</style></head><body><canvas id="c"></canvas><div id="t" hidden></div></body></html>');
+    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>html,body{margin:0;background:#000;overflow:hidden;cursor:none;height:100%}canvas{position:absolute;left:0;top:0;image-rendering:pixelated}#t{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:16px system-ui,sans-serif;color:#8c9bab;background:rgba(15,20,25,.85);border:1px solid #2b3946;border-radius:10px;padding:12px 16px;text-align:center;cursor:default}</style></head><body><canvas id="c"></canvas></body></html>');
     d.close();
-    const cv = d.getElementById("c"), tip = d.getElementById("t");
+    const cv = d.getElementById("c");
     const x = { w, cv, ctx: cv.getContext("2d"), name: w.name, dev: o.dev, fit: null };
     x.fit = () => {
       const oo = P.outs.find((q) => q.id === o.id) || o;
@@ -30141,10 +30141,7 @@ window.addEventListener("keydown", (e) => {
       const r = w.devicePixelRatio || 1;
       cv.style.width = oo.w / r + "px"; // 1:1 — пиксель холста = пиксель дисплея, от левого верхнего угла
       cv.style.height = oo.h / r + "px";
-      // в браузере полный экран на дисплее даёт только щелчок; в программе для Windows / Mac — не нужен
-      const need = !NATIVE && oo.dev === "display" && !d.fullscreenElement;
-      tip.hidden = !need;
-      if (need) tip.innerHTML = "<b style='color:#e8eff5'>" + oo.name + "</b><br>Щёлкните — вывести на весь дисплей";
+      // 1.0.9: на выходе — только маска, никаких надписей и подсказок
     };
     x.fit();
     const full = () => { if (!d.fullscreenElement) d.documentElement.requestFullscreen().catch(() => {}); };
@@ -30178,7 +30175,7 @@ window.addEventListener("keydown", (e) => {
   function putOnDisplay(x, s) {
     if (NATIVE) { window.MG_NATIVE.place(x.name, { x: s.left, y: s.top, width: s.width, height: s.height }); return; }
     try { x.w.moveTo(s.left, s.top); x.w.resizeTo(s.width, s.height); } catch (e) { /* окно не даёт двигать */ }
-    try { if (!x.w.document.fullscreenElement) x.w.document.documentElement.requestFullscreen({ screen: s }).catch(() => x.fit()); } catch (e) { x.fit(); }
+    try { if (!x.w.document.fullscreenElement) x.w.document.documentElement.requestFullscreen({ screen: s }).catch(() => { $("state").textContent = "Браузер не дал вывести во весь дисплей — нажмите «Вывести на дисплеи» (или щёлкните по выходу)"; }); } catch (e) { /* нет поддержки */ }
   }
 
   // ---- главное: привести окна в соответствие с настройкой выходов и подключёнными дисплеями
