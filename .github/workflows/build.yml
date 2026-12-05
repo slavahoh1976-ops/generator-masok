@@ -47,6 +47,13 @@ jobs:
         working-directory: desktop/electron
         run: npm install --no-audit --no-fund
 
+      # 1.6.1: на серверах GitHub теперь Visual Studio 2026 (версия 18) — её видит только node-gyp 12.1+;
+      # и на всякий случай — среда Visual Studio (как «Developer Command Prompt»), тогда node-gyp не ищет студию сам
+      - name: Среда Visual Studio (C++)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       # 1.2.0: Spout — свой модуль на официальном Spout SDK (SpoutDX), N-API: работает в любой версии Electron
       - name: Spout — модуль
         continue-on-error: true
@@ -55,7 +62,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/leadedge/Spout2 Spout2
           echo "Spout SDK: $(git -C Spout2 log -1 --format='%h %ci')"
-          npx --yes node-gyp@11 rebuild
+          npx --yes node-gyp@12 rebuild
           cp build/Release/mgspout.node ../mgspout.node
           ls -la ..
 
@@ -66,7 +73,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ndi" && cd "$RUNNER_TEMP/ndi"
           npm init -y >/dev/null
-          npm install --no-audit --no-fund @stagetimerio/grandiose@0.2.1
+          # без её скриптов установки (там старый node-gyp 10, не видит VS 2026) — те же шаги вручную, node-gyp 12
+          npm install --no-audit --no-fund --ignore-scripts @stagetimerio/grandiose@0.2.1
+          cd node_modules/@stagetimerio/grandiose
+          npm install --no-audit --no-fund --ignore-scripts
+          node scripts/ndi.js
+          npx --yes node-gyp@12 rebuild
+          node scripts/dist.js
+          cd "$RUNNER_TEMP/ndi"
           mkdir -p "$GITHUB_WORKSPACE/desktop/electron/native/ndi"
           cp -r node_modules/@stagetimerio/grandiose/dist/* "$GITHUB_WORKSPACE/desktop/electron/native/ndi/"
           ls -la "$GITHUB_WORKSPACE/desktop/electron/native/ndi"
@@ -86,11 +100,13 @@ jobs:
           $dir = "$env:RUNNER_TEMP\maskgen-inst"
           $i = Start-Process $setup -ArgumentList "/S", "/D=$dir" -PassThru
           $i.WaitForExit(300000) | Out-Null
+          "Установщик: код выхода $($i.ExitCode)"
           # установщик может закончить раньше, чем распакует файлы, — ждём программу до 3 минут
           $exe = "$dir\Generator-Masok.exe"
           for ($k = 0; $k -lt 90 -and -not (Test-Path $exe); $k++) { Start-Sleep 2 }
           if (-not (Test-Path $exe)) { $f = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Generator-Masok.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { $exe = $f.FullName } }
           "Программа: $exe (есть: $(Test-Path $exe))"
+          if (-not (Test-Path $exe)) { "Папка установки:"; Get-ChildItem $dir -ErrorAction SilentlyContinue | Select-Object -First 20 | Format-Table Name, Length; "Programs:"; Get-ChildItem "$env:LOCALAPPDATA\Programs" -ErrorAction SilentlyContinue | Format-Table Name; "Пробую установку без /D"; $j = Start-Process $setup -ArgumentList "/S" -PassThru; $j.WaitForExit(300000) | Out-Null; "код $($j.ExitCode)"; for ($k = 0; $k -lt 60; $k++) { $f = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Generator-Masok.exe -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { $exe = $f.FullName; break }; Start-Sleep 2 }; "Программа: $exe (есть: $(Test-Path $exe))" }
           Start-Sleep 3
           Get-Process "Generator-Masok" -ErrorAction SilentlyContinue | Stop-Process -Force
           $st = "$env:RUNNER_TEMP\selftest"

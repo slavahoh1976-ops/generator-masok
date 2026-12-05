@@ -228,7 +228,7 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
     <p class="hint" id="saveMsg"></p>
   </div></div>
 </main>
-<footer>Генератор масок <span id="mgVer">1.6.0</span> · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
+<footer>Генератор масок <span id="mgVer">1.6.1</span> · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
 <div id="ledAppHost" aria-hidden="true" inert style="position:fixed;left:-40000px;top:0;width:1600px;height:1000px;overflow:hidden;pointer-events:none;contain:strict">
 <div class="app">
   <aside class="panel" id="panel">
@@ -32280,7 +32280,7 @@ window.addEventListener("keydown", (e) => {
     else sync(false);
   }
   // ---- 1.1.0: ОБНОВЛЕНИЕ — последний выпуск на GitHub; программа для Windows обновляется сама
-  const MG_VERSION = "1.6.0", MG_REPO = "slavahoh1976-ops/generator-masok";
+  const MG_VERSION = "1.6.1", MG_REPO = "slavahoh1976-ops/generator-masok";
   const vNum = (v) => String(v || "").replace(/^v/i, "").split(".").map((x) => parseInt(x, 10) || 0);
   const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
   // ---- 1.5.2: ОБНОВЛЕНИЕ, как в «Срочном ТЗ»: кнопка версии вверху (мигает, если вышла новая), проверка при запуске,
