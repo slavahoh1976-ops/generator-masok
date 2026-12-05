@@ -47,6 +47,30 @@ jobs:
         working-directory: desktop/electron
         run: npm install --no-audit --no-fund
 
+      # 1.2.0: Spout — свой модуль на официальном Spout SDK (SpoutDX), N-API: работает в любой версии Electron
+      - name: Spout — модуль
+        continue-on-error: true
+        shell: bash
+        working-directory: desktop/electron/native/spout
+        run: |
+          git clone --depth 1 https://github.com/leadedge/Spout2 Spout2
+          echo "Spout SDK: $(git -C Spout2 log -1 --format='%h %ci')"
+          npx --yes node-gyp@11 rebuild
+          cp build/Release/mgspout.node ../mgspout.node
+          ls -la ..
+
+      # 1.2.0: NDI — grandiose (обёртка NDI SDK 6); при установке сама скачивает NDI SDK; в программу кладём её dist/
+      - name: NDI — модуль
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ndi" && cd "$RUNNER_TEMP/ndi"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @stagetimerio/grandiose@0.2.1
+          mkdir -p "$GITHUB_WORKSPACE/desktop/electron/native/ndi"
+          cp -r node_modules/@stagetimerio/grandiose/dist/* "$GITHUB_WORKSPACE/desktop/electron/native/ndi/"
+          ls -la "$GITHUB_WORKSPACE/desktop/electron/native/ndi"
+
       - name: Сборка (установщик + без установки)
         working-directory: desktop/electron
         env:

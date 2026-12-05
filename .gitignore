@@ -3,3 +3,7 @@ desktop/electron/dist/
 desktop/electron/web/
 pack/
 *.log
+desktop/electron/native/spout/Spout2/
+desktop/electron/native/spout/build/
+desktop/electron/native/*.node
+desktop/electron/native/ndi/

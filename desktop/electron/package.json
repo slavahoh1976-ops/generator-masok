@@ -29,7 +29,9 @@
       "preload.js",
       "web/**",
       "build/icon.png",
-      "package.json"
+      "package.json",
+      "native/*.node",
+      "native/ndi/**"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -91,6 +93,9 @@
         "NSHighResolutionCapable": true,
         "LSApplicationCategoryType": "public.app-category.graphics-design"
       }
-    }
+    },
+    "asarUnpack": [
+      "native/**"
+    ]
   }
 }

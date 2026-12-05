@@ -175,6 +175,18 @@ function selftest(dir) {
       await js("document.getElementById('allOff').click()");
       await new Promise((r) => setTimeout(r, 1000));
       out.afterAllOff = [...outs.values()].filter((x) => !x.isDestroyed() && x.isVisible()).length;
+      // 1.2.0: NDI и Spout — включить у первого выхода, запустить и посмотреть, что кадры уходят
+      out.streamCaps = await js("window.MG_NATIVE.stream ? window.MG_NATIVE.stream.caps() : null");
+      await js("(() => { const tr = document.querySelector('#tOuts tbody tr'); const on = tr.querySelector('.onoff'); if (on && !on.classList.contains('on')) on.click(); })()");
+      await new Promise((r) => setTimeout(r, 800));
+      await js("(() => { const tr = document.querySelector('#tOuts tbody tr'); for (const b of tr.querySelectorAll('.strm button')) if (!b.disabled && !b.classList.contains('on')) b.click(); })()");
+      await new Promise((r) => setTimeout(r, 1500));
+      await js("(() => { const p = document.getElementById('play'); if (p.classList.contains('go')) p.click(); })()");
+      await new Promise((r) => setTimeout(r, 6000));
+      out.streams = await js("window.MG_NATIVE.stream ? window.MG_NATIVE.stream.all() : null");
+      out.streamState = await js("(document.querySelector('[data-st]') || {}).textContent || ''");
+      out.state2 = await js("document.getElementById('state').textContent");
+      await js("document.getElementById('play').click()");
       out.updateKind = updateKind();
       out.version = await js("document.getElementById('mgVer').textContent");
       out.ok = out.boot === "ok" && out.outputOnDisplay && out.afterAllOff === 0;
@@ -187,7 +199,9 @@ ipcMain.on("mg-place", (e, name, b) => placeOut(outs.get(name), b));
 ipcMain.on("mg-identify", () => identify());
 
 // ---- 1.1.0: ОБНОВЛЕНИЕ. Windows (установленная) — тихо ставит новый установщик поверх и перезапускается;
-// без установки — новая версия рядом со старой и запускается; Mac — DMG в «Загрузки» и открывается.
+// без установки — новая версия рядом со старой и запускается.
+// 1.5.2 (как в «Срочном ТЗ»): Mac — ZIP: распаковка, замена программы на месте и перезапуск; файл сверяется по SHA-256.
+// Не получилось заменить (нет прав на папку, запуск с DMG) — новая программа открывается в Finder.
 const updateKind = () => MAC ? "mac" : process.env.PORTABLE_EXECUTABLE_DIR ? "portable" : "setup";
 ipcMain.handle("mg-update-kind", () => updateKind());
 async function download(url, dest, onProg) {
@@ -210,6 +224,41 @@ async function download(url, dest, onProg) {
   if (onProg) onProg(1);
   return dest;
 }
+function sha256File(f) {
+  return new Promise((res, rej) => { const h = require("crypto").createHash("sha256"), s = require("fs").createReadStream(f); s.on("data", (d) => h.update(d)); s.on("end", () => res(h.digest("hex"))); s.on("error", rej); });
+}
+async function checkSha(f, want) {
+  if (!/^[0-9a-f]{64}$/i.test(want || "")) return;
+  const got = await sha256File(f);
+  if (got.toLowerCase() !== want.toLowerCase()) { try { require("fs").unlinkSync(f); } catch (x) { /* уже нет */ } throw new Error("файл повреждён при скачивании (не сошлась контрольная сумма) — попробуйте ещё раз"); }
+}
+// Mac: программа сейчас — …/Генератор масок.app; новая из ZIP встаёт на её место после выхода, затем запускается
+async function macInstallZip(zip) {
+  const fs = require("fs"), os = require("os"), { execFile, spawn } = require("child_process");
+  const run = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, (err, so, se) => (err ? rej(new Error(String(se || err.message).trim())) : res(so))));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mg-upd-"));
+  await run("/usr/bin/ditto", ["-x", "-k", zip, dir]);
+  const neu = fs.readdirSync(dir).filter((n) => n.endsWith(".app")).map((n) => path.join(dir, n))[0];
+  if (!neu) throw new Error("в архиве нет программы");
+  const cur = path.resolve(app.getPath("exe"), "..", "..", "..");
+  let canWrite = /\.app$/.test(cur) && !cur.startsWith("/Volumes/");
+  try { fs.accessSync(path.dirname(cur), fs.constants.W_OK); fs.accessSync(cur, fs.constants.W_OK); } catch (x) { canWrite = false; }
+  if (!canWrite) { shell.showItemInFolder(neu); return "mac-manual"; }
+  const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
+  const sh = path.join(dir, "install.sh");
+  fs.writeFileSync(sh, [
+    "#!/bin/sh",
+    "while kill -0 " + process.pid + " 2>/dev/null; do sleep 0.3; done",
+    "rm -rf " + q(cur + ".old"),
+    "mv " + q(cur) + " " + q(cur + ".old") + " && /usr/bin/ditto " + q(neu) + " " + q(cur) + " && rm -rf " + q(cur + ".old") + " || { rm -rf " + q(cur) + "; mv " + q(cur + ".old") + " " + q(cur) + "; }",
+    "/usr/bin/xattr -dr com.apple.quarantine " + q(cur) + " 2>/dev/null",
+    "/usr/bin/open " + q(cur),
+    "rm -rf " + q(dir)
+  ].join("\n") + "\n", { mode: 0o755 });
+  spawn("/bin/sh", [sh], { detached: true, stdio: "ignore" }).unref();
+  setTimeout(() => app.quit(), 400);
+  return "mac";
+}
 ipcMain.handle("mg-update", async (e, u) => {
   const { spawn } = require("child_process"), os = require("os");
   const name = String(u && u.name || "").replace(/[\\/:*?"<>|]/g, "_"), url = String(u && u.url || "");
@@ -217,18 +266,26 @@ ipcMain.handle("mg-update", async (e, u) => {
   const prog = (p) => { try { e.sender.send("mg-update-progress", p); } catch (x) { /* окно закрыто */ } };
   const kind = updateKind();
   if (kind === "mac") {
+    if (/\.zip$/i.test(name)) {
+      const f = await download(url, path.join(os.tmpdir(), name), prog);
+      await checkSha(f, u.sha256);
+      return macInstallZip(f);
+    }
     const f = await download(url, path.join(app.getPath("downloads"), name), prog);
+    await checkSha(f, u.sha256);
     await shell.openPath(f);
-    return "mac";
+    return "mac-dmg";
   }
   if (kind === "portable") {
     const f = await download(url, path.join(process.env.PORTABLE_EXECUTABLE_DIR, name), prog);
+    await checkSha(f, u.sha256);
     spawn(f, [], { detached: true, stdio: "ignore" }).unref();
     setTimeout(() => app.quit(), 500);
     return "portable";
   }
   // установленная: тихая установка поверх (в ту же папку), после неё программа запускается сама
   const f = await download(url, path.join(os.tmpdir(), name), prog);
+  await checkSha(f, u.sha256);
   spawn(f, ["/S", "--updated", "--force-run"], { detached: true, stdio: "ignore" }).unref();
   setTimeout(() => app.quit(), 500);
   return "setup";
@@ -239,9 +296,11 @@ app.on("second-instance", () => { if (main) { if (main.isMinimized()) main.resto
 
 app.whenReady().then(() => {
   // Windows — без меню; Mac — обычное меню программы (⌘Q, правка: копировать / вставить, окно)
+  // 1.5.1: «Отменить / Повторить» — шаги программы (50); в поле ввода — обычная отмена текста
+  const mgUndo = (w, d) => { const wc = w && w.webContents; if (!wc) return; wc.executeJavaScript("window.MG_UNDO ? window.MG_UNDO(" + d + ") : false").then((ok) => { if (!ok) (d < 0 ? wc.undo() : wc.redo()); }).catch(() => (d < 0 ? wc.undo() : wc.redo())); };
   Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate([
     { label: APP_TITLE, submenu: [{ role: "about", label: "О программе «" + APP_TITLE + "»" }, { type: "separator" }, { role: "hide", label: "Скрыть" }, { role: "hideOthers", label: "Скрыть остальные" }, { role: "unhide", label: "Показать все" }, { type: "separator" }, { role: "quit", label: "Завершить «" + APP_TITLE + "»" }] },
-    { label: "Правка", submenu: [{ role: "undo", label: "Отменить" }, { role: "redo", label: "Повторить" }, { type: "separator" }, { role: "cut", label: "Вырезать" }, { role: "copy", label: "Копировать" }, { role: "paste", label: "Вставить" }, { role: "selectAll", label: "Выбрать всё" }] },
+    { label: "Правка", submenu: [{ label: "Отменить", accelerator: "CmdOrCtrl+Z", click: (mi, w) => mgUndo(w, -1) }, { label: "Повторить", accelerator: "Shift+CmdOrCtrl+Z", click: (mi, w) => mgUndo(w, 1) }, { type: "separator" }, { role: "cut", label: "Вырезать" }, { role: "copy", label: "Копировать" }, { role: "paste", label: "Вставить" }, { role: "selectAll", label: "Выбрать всё" }] },
     { label: "Окно", submenu: [{ role: "minimize", label: "Свернуть" }, { role: "zoom", label: "Изменить масштаб" }, { role: "togglefullscreen", label: "Во весь экран" }] }
   ]) : null);
   // разрешения странице — своя программа: дисплеи, полный экран, буфер обмена
