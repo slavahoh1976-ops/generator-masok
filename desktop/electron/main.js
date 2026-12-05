@@ -159,7 +159,7 @@ function selftest(dir) {
       out.displays = displaysForPage().map((d) => d.label + " " + d.width + "x" + d.height + " @" + d.devicePixelRatio);
       out.masks = await js("[...document.querySelectorAll('#thumbs figcaption')].map(x => x.textContent)");
       // вывод на дисплей, как у Resolume: устройство «Дисплей 1» → окно без рамки ровно по дисплею, поверх всего
-      await js("document.querySelector('nav [data-tab=outs]').click()");
+      await js("(() => { const t = document.querySelector('nav [data-tab=outs]'); if (t) t.click(); })()"); // 1.9.0: вкладок нет — одно окно
       await new Promise((r) => setTimeout(r, 500));
       await js("(() => { const s = document.querySelector('#tOuts tbody tr select'); s.value = 's0'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
       await new Promise((r) => setTimeout(r, 2500));
@@ -179,17 +179,26 @@ function selftest(dir) {
       out.streamCaps = await js("window.MG_NATIVE.stream ? window.MG_NATIVE.stream.caps() : null");
       await js("(() => { const tr = document.querySelector('#tOuts tbody tr'); const on = tr.querySelector('.onoff'); if (on && !on.classList.contains('on')) on.click(); })()");
       await new Promise((r) => setTimeout(r, 800));
-      await js("(() => { const tr = document.querySelector('#tOuts tbody tr'); for (const b of tr.querySelectorAll('.strm button')) if (!b.disabled && !b.classList.contains('on')) b.click(); })()");
+      // 1.8.0: NDI и Spout — отдельные выходы: добавить два выхода и выбрать им устройство NDI и Spout
+      for (const dev of ["ndi", "spout"]) {
+        await js("document.getElementById('addOut').click()");
+        await new Promise((r) => setTimeout(r, 500));
+        await js("(() => { const rows = document.querySelectorAll('#tOuts tbody tr'), s = rows[rows.length - 1].querySelectorAll('select')[0]; s.value = '" + dev + "'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+        await new Promise((r) => setTimeout(r, 700));
+      }
       await new Promise((r) => setTimeout(r, 1500));
       await js("(() => { const p = document.getElementById('play'); if (p.classList.contains('go')) p.click(); })()");
       await new Promise((r) => setTimeout(r, 6000));
       out.streams = await js("window.MG_NATIVE.stream ? window.MG_NATIVE.stream.all() : null");
-      out.streamState = await js("(document.querySelector('[data-st]') || {}).textContent || ''");
+      out.streamState = await js("[...document.querySelectorAll('[data-st]')].map((x) => x.textContent).join(' | ')");
       out.state2 = await js("document.getElementById('state').textContent");
       await js("document.getElementById('play').click()");
       out.updateKind = updateKind();
       out.version = await js("document.getElementById('mgVer').textContent");
-      out.ok = out.boot === "ok" && out.outputOnDisplay && out.afterAllOff === 0;
+      // 1.9.5: на Windows NDI и Spout обязаны отправить кадры — иначе сборка не годится
+      const C = out.streamCaps || {}, L = Array.isArray(out.streams) ? out.streams : [];
+      out.streamsOk = process.platform !== "win32" || (!C.ndi || L.some((x) => x.kind === "ndi" && x.frames > 0)) && (!C.spout || L.some((x) => x.kind === "spout" && x.frames > 0));
+      out.ok = out.boot === "ok" && out.outputOnDisplay && out.afterAllOff === 0 && out.streamsOk;
     } catch (e) { out.error = String(e && e.stack || e); }
     done();
   });
@@ -204,11 +213,35 @@ ipcMain.on("mg-identify", () => identify());
 // Не получилось заменить (нет прав на папку, запуск с DMG) — новая программа открывается в Finder.
 const updateKind = () => MAC ? "mac" : process.env.PORTABLE_EXECUTABLE_DIR ? "portable" : "setup";
 ipcMain.handle("mg-update-kind", () => updateKind());
-async function download(url, dest, onProg) {
-  const r = await net.fetch(url, { redirect: "follow", cache: "no-store" });
+// 1.6.2: скачивание выпуска с GitHub. Ссылка выпуска переадресует (302) на подписанную ссылку хранилища GitHub —
+// туда нельзя слать куки и лишние заголовки (ответ 400). Поэтому сначала — модуль https Node (без куки, переадресации
+// вручную, имя программы в User-Agent), не вышло — сетевой модуль Electron без куки (он знает прокси системы).
+function dlNode(url, tmp, onProg, hops) {
+  const https = require("https"), fs = require("fs");
+  return new Promise((res, rej) => {
+    const rq = https.get(url, { headers: { "User-Agent": "Generator-Masok/" + app.getVersion(), Accept: "application/octet-stream" }, timeout: 30000 }, (r) => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
+        r.resume();
+        if ((hops || 0) > 6) return rej(new Error("слишком много переадресаций"));
+        return dlNode(new URL(r.headers.location, url).toString(), tmp, onProg, (hops || 0) + 1).then(res, rej);
+      }
+      if (r.statusCode !== 200) { r.resume(); return rej(new Error("ответ сервера " + r.statusCode + " (" + new URL(url).host + ")")); }
+      const total = +r.headers["content-length"] || 0, out = fs.createWriteStream(tmp);
+      let got = 0, last = 0;
+      r.on("data", (d) => { got += d.length; const now = Date.now(); if (onProg && now - last > 200) { last = now; onProg(total ? got / total : -1); } });
+      r.on("error", rej); out.on("error", rej);
+      out.on("finish", () => (total && got !== total ? rej(new Error("файл скачался не целиком")) : res(got)));
+      r.pipe(out);
+    });
+    rq.on("timeout", () => rq.destroy(new Error("нет ответа от сервера")));
+    rq.on("error", rej);
+  });
+}
+async function dlElectron(url, tmp, onProg) {
+  const fs = require("fs");
+  const r = await net.fetch(url, { redirect: "follow", credentials: "omit", headers: { "User-Agent": "Generator-Masok/" + app.getVersion() } });
   if (!r.ok) throw new Error("ответ сервера " + r.status);
-  const total = +r.headers.get("content-length") || 0, fs = require("fs"), tmp = dest + ".part";
-  const out = fs.createWriteStream(tmp), rd = r.body.getReader();
+  const total = +r.headers.get("content-length") || 0, out = fs.createWriteStream(tmp), rd = r.body.getReader();
   let got = 0, last = 0;
   for (;;) {
     const { done, value } = await rd.read();
@@ -220,6 +253,16 @@ async function download(url, dest, onProg) {
   }
   await new Promise((res, rej) => out.end((e) => (e ? rej(e) : res())));
   if (total && got !== total) throw new Error("файл скачался не целиком");
+}
+async function download(url, dest, onProg) {
+  const fs = require("fs"), tmp = dest + ".part";
+  let e1 = null;
+  try { await dlNode(url, tmp, onProg); }
+  catch (e) {
+    e1 = e;
+    try { await dlElectron(url, tmp, onProg); }
+    catch (e2) { try { fs.unlinkSync(tmp); } catch (x) { /* нет файла */ } throw new Error("не скачалось: " + (e1.message || e1) + "; вторая попытка: " + (e2.message || e2)); }
+  }
   fs.renameSync(tmp, dest);
   if (onProg) onProg(1);
   return dest;

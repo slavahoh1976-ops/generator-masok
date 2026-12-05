@@ -131,7 +131,113 @@ td.res{font-family:var(--num);white-space:nowrap}
 .pv figure{margin:0}.pv canvas{display:block;border:1px solid var(--line);background:#000;max-width:100%}
 .pv figcaption{font-size:12px;color:var(--muted);margin-top:4px}
 footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid var(--line)}
+/* 1.9.0: одно окно, как Resolume Advanced Output: маски и выходы слева, холст в центре, свойства справа */
+.one{flex:1;min-height:0;display:grid;grid-template-columns:clamp(300px,22vw,370px) minmax(0,1fr) clamp(280px,20vw,340px)}
+.lp{display:flex;flex-direction:column;min-height:0;overflow-y:auto;border-right:1px solid var(--line);background:#121a21}.lp .lsec:first-child{max-height:30vh;flex:none}.lp .lsec.grow{min-height:150px}.lmask{flex:none;border-top:1px solid var(--line);padding-bottom:6px}
+.lsec{display:flex;flex-direction:column;min-height:0;max-height:45%}.lsec.grow{flex:1;max-height:none;border-top:1px solid var(--line)}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line)}
+.lact{display:flex;gap:4px;align-items:center;text-transform:none;letter-spacing:0;font-weight:400;color:var(--fg)}.lact select{max-width:120px;font-size:12px;padding:4px}
+.lst{overflow-y:auto;min-height:0;padding:6px;flex:1}.lst.drop{outline:2px dashed #ff8a84;outline-offset:-4px}
+.lfoot{padding:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;user-select:none;border:1px solid transparent;margin-bottom:2px}
+.li:hover{background:var(--raise)}.li.sel{background:rgba(25,197,181,.14);border-color:var(--accent)}.li.drop{outline:2px dashed #ffdb0d}
+.li img{width:52px;height:26px;object-fit:contain;background:#000;border-radius:3px;flex:none}
+.li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .dev{color:var(--muted);font-size:12px}
+.li .sub{color:var(--muted);font-size:12px;white-space:nowrap;font-family:var(--num)}.li .dot{margin:0;flex:none}
+.li.out{margin-top:6px;background:var(--panel);border-color:var(--line)}.li.out.sel{border-color:var(--accent)}
+.li.kid{padding:5px 8px;font-size:13px}
+.rp #pOuts{border-bottom:1px solid var(--line)}.rp .olist{max-height:30vh;flex:none}.rp #pOuts .lh{background:#121a21}.li.more{color:var(--accent)}#viewOut #selBar{display:none!important}
+.cp{display:flex;flex-direction:column;min-height:0;min-width:0;padding:10px 12px;gap:8px}
+.ctb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cpick select{max-width:280px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.seg2 button{background:none;border:0;padding:7px 16px;cursor:pointer;color:var(--muted);font:inherit}
+.seg2 button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.cview{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.one.both #viewIn{flex:2}.one.both #viewOut{flex:3}
+.one:not(.both) #viewIn::before,.one:not(.both) #viewOut::before{display:none}
+.one.both #viewIn::before{content:"Вход — маска";font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.one.both #viewOut::before{content:"Выход";font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.cview .stage{flex:1;min-height:0;max-height:none!important;position:relative}.cview .stage canvas{position:absolute;left:0;top:0}
+.status{font-size:13px;color:var(--muted);min-height:18px}.status .hint{margin:0}
+.rp{min-height:0;overflow-y:auto;border-left:1px solid var(--line);background:#121a21;padding-bottom:12px}
+.rh{padding:8px 12px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line);background:#121a21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:center;padding:6px 12px}.pr>label{color:var(--muted);font-size:13px}
+.pr .ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0}.pr .ctl select{max-width:100%;min-width:0}
+.pbtns{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px;align-items:center}.b.dng{color:#ff8a84}
+:is(.rp,.lp) .mcard{border:0;border-radius:0;background:none;padding:0}:is(.rp,.lp) .mcard .hd{display:none}
+:is(.rp,.lp) .fr{grid-template-columns:92px minmax(0,1fr);gap:6px;padding:5px 12px}:is(.rp,.lp) .fr>label{font-size:13px}
+:is(.rp,.lp) .fr .ctl{flex-wrap:nowrap;gap:4px}:is(.rp,.lp) .stp input{width:48px;padding:6px 4px;font-size:15px}
+:is(.rp,.lp) .mcards{display:block}:is(.rp,.lp) .mcard.cur{border:0;box-shadow:none}.pr .ctl .calc,.pr .ctl input.num{width:72px}:is(.rp,.lp) .stp input{text-align:right}
+.steps{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}.steps .arr{opacity:.6}
+.stp1{display:inline-flex;gap:5px;align-items:center;padding:3px 10px 3px 4px;border:1px solid var(--line);border-radius:20px}
+.stp1 b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--raise);font-size:12px}
+.stp1.ok{color:var(--fg);border-color:var(--accent)}.stp1.ok b{background:var(--accent);color:var(--accent-ink)}
+#play{padding:9px 20px;font-size:15px}
+.hgen{display:inline-flex;gap:6px;align-items:center}.hgen select{max-width:190px}
+header .brand .copy{display:none}
+/* 1.7.0: как в «Срочном ТЗ» — настройки слева (своя прокрутка), рабочая область справа на всю высоту окна */
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+header{position:static;flex:none}
+.mgapp{flex:1;min-height:0;display:grid;grid-template-columns:clamp(400px,30vw,480px) minmax(0,1fr)}
+.mgside{min-height:0;overflow-y:auto;border-right:1px solid var(--line);background:#121a21;padding:12px;display:flex;flex-direction:column;gap:12px;scrollbar-gutter:stable}
+/* 1.7.2: вкладки — закреплены вверху панели (не уезжают при прокрутке), каждая по ширине своего слова */
+.mgside nav{flex:none;position:sticky;top:-12px;z-index:3;margin:-12px -12px 0;padding:12px 12px 10px;background:#121a21;border:0;border-bottom:1px solid var(--line);display:flex;gap:4px}
+.mgside nav button{flex:1 1 auto;padding:8px 10px;text-align:center;white-space:nowrap;border-radius:9px;font-size:14px}
+.mgside nav button:not([aria-selected=true]):hover{background:var(--raise);color:var(--fg)}
+.mgside .sp{display:flex;flex-direction:column;gap:12px;flex:none}
+.mgside>*{flex-shrink:0}
+.mgside .card>.in{padding:10px 12px}
+.mgmain{min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.mgmain>section{display:flex;flex-direction:column;gap:14px}
+footer{flex:none;padding:6px 18px}
+/* Данные: карточки масок в один столбец, подписи уже */
+.mgside .mcards{grid-template-columns:1fr!important;gap:10px}
+.mgside .fr{grid-template-columns:96px minmax(0,1fr);gap:6px;padding:4px 10px}
+.mgside .fr>label{font-size:13px;line-height:1.2}
+.mgside .fr .ctl{flex-wrap:nowrap;gap:4px}
+.mgside .stp input{width:50px;font-size:15px;padding:6px 5px}
+.mgside .fr .unit{flex:none}
+.mgside .mcard .hd{padding:8px 10px}
+/* Данные справа — крупные картинки масок */
+.mgmain .thumbs{gap:16px}
+.mgmain .thumbs img{max-width:100%;max-height:none;object-fit:contain}.mgmain .thumbs figure{cursor:pointer;padding:6px;border:2px solid transparent;border-radius:10px}.mgmain .thumbs figure:hover{border-color:#3b4d5e}.mgmain .thumbs figure.cur{border-color:var(--accent)}
+.mgmain .thumbs figcaption{font-size:13px}
+/* Выходы справа — таблица во всю ширину */
+.mgmain #tOuts td:nth-child(5){min-width:260px}.mgmain #tOuts td:nth-child(3) select{max-width:320px}
+/* Раскладка слева: маски — по две в ряд */
+.mgside .mpal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mgside .mpal figure{max-width:none;padding:5px}
+.mgside .mpal img{max-width:100%;max-height:70px}
+.mgside .maprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mgside #tLay{font-size:12.5px;table-layout:auto}.mgside #tLay input{width:56px}
+.mgside #tLay th:nth-child(3),.mgside #tLay td:nth-child(3){display:none}
+.mgside #tLay th,.mgside #tLay td{padding:4px 3px}
+/* Генерация слева: строка таблицы — карточка маски */
+.mgside #tGen thead{display:none}
+.mgside #tGen tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mgside #tGen td{border:0;padding:0;min-width:0}
+.mgside #tGen td:first-child{grid-column:1/-1;font-weight:700}
+.mgside #tGen td:nth-child(2) select{width:100%}
+.mgside #tGen td:nth-child(4){grid-column:1/-1}.mgside #tGen td:nth-child(4) input{width:100%}
+@media (max-width:1000px){body{display:block;height:auto}.mgapp{display:block}.mgside{border-right:0;overflow:visible}.mgmain{overflow:visible}}
 #boot{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:50;color:var(--muted)}
+/* 1.9.5: снова как 1.6 — вкладки сверху на всю ширину, без боковых панелей; в «Раскладке» два окна рядом: вход и выход */
+.mgapp.tabs{display:flex;flex-direction:column;flex:1;min-height:0}
+.mgapp.tabs>nav{flex:none;padding:10px 18px;border-bottom:1px solid var(--line)}
+.mgapp.tabs>nav button:not([aria-selected=true]):hover{background:var(--raise);color:var(--fg)}
+.mgapp.tabs .mgmain{flex:1;min-height:0;overflow-y:auto;padding:14px 18px;display:block}
+.mgapp.tabs .mgmain>section{display:flex;flex-direction:column;gap:14px}
+.mgapp.tabs .thumbs img{width:auto;height:auto;max-width:min(480px,80vw);max-height:240px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+.lrow>.card{min-width:0}.fdev{color:var(--muted)}.fdev.on{color:var(--accent)}
+.lpal .mpal figure{max-width:200px;padding:5px}.lpal .mpal img{max-width:180px;max-height:64px}
+.twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;height:440px}
+.mgapp.tabs .thumbs figure{width:fit-content}.lrow .card>.in{padding-top:8px;padding-bottom:8px}.lrow .hint{margin:0 0 6px}.twin .hint{margin:0}
+.twin>.win{display:flex;flex-direction:column;min-height:0;min-width:0}
+.twin>.win>.in{flex:1;min-height:0}
+.twin .inhd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:34px}
+@media (max-width:1100px){.lrow,.twin{grid-template-columns:1fr}.twin{height:auto}.twin>.win{height:440px}}
 </style>
 <script>
 // встроенный движок «Срочного ТЗ» не трогает хранилище настоящей программы (проект, последние файлы) — данные не затираются
@@ -157,78 +263,114 @@ footer{color:var(--muted);font-size:12px;padding:14px 18px;border-top:1px solid 
   <div class="hd-right">
     <span class="undo"><button class="b sq" id="mgUndo" type="button" title="Отменить (Ctrl+Z)" aria-label="Отменить шаг" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 2.5 7 6 10.5M3 7h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="b sq" id="mgRedo" type="button" title="Вернуть (Ctrl+Shift+Z, Ctrl+Y)" aria-label="Вернуть шаг" disabled><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 13.5 7 10 10.5M13 7H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
     <button class="b verb" id="mgVerBtn" type="button" title="Версия — нажмите, чтобы проверить обновления"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="mgVerNo"></span></button>
+    <span class="hgen" id="hGen"></span>
+    <button class="b" id="mProj" type="button">Файл ▾</button>
     <span class="state" id="state">Остановлено</span>
     <label>Кадры <select id="fps"><option value="25">25</option><option value="30">30</option><option value="50">50</option><option value="60">60</option></select></label>
     <button class="b" id="openAll" title="Вывести все включённые выходы на их дисплеи">Вывести на дисплеи</button>
     <button class="b go" id="play"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg> Старт</button>
   </div>
 </header>
+<!-- 1.9.0: ОДНО ОКНО, как Resolume Advanced Output: слева маски и дерево выходов, в центре холст «Вход / Выход», справа свойства -->
+<div class="one" id="one" hidden>
+  <aside class="lp">
+    <section class="lsec"><div class="lh"><span>Маски</span><span class="lact" id="mAct"></span></div><div class="lst" id="mList"></div></section>
+    <section id="pMask" class="lmask"><div class="rh" id="pMaskH">Маска</div><div id="pMaskBody"></div><div class="rh">Генерация</div><div id="pGen"></div><div class="pr"><label>Цикл</label><div class="ctl" id="pGenAll"></div></div></section>
+    <section class="lsec grow"><div class="lh"><span id="sHead">Слайсы</span><span class="lact" id="sAct"></span></div><div class="lst" id="sList"></div></section>
+  </aside>
+  <main class="cp">
+    <div class="ctb"><div class="seg2" role="group" aria-label="Вид"><button type="button" id="vIn">Вход — маска</button><button type="button" id="vBoth" title="Два окна сразу: вход сверху, выход снизу">Вход + Выход</button><button type="button" id="vOut">Выход</button></div><span class="cpick" id="cPick"></span><span class="steps" id="cSteps"></span><span class="hint" id="cInfo"></span></div>
+    <div class="cview" id="viewIn"></div>
+    <div class="cview" id="viewOut"></div>
+    <div class="status" id="statusBar"></div>
+  </main>
+  <aside class="rp" id="props">
+    <section id="pOuts"><div class="lh"><span>Выходы</span><span class="lact" id="oAct"></span></div><div class="lst olist" id="oTree"></div><div class="lfoot" id="oFoot"></div></section>
+    <section id="pPiece"><div class="rh" id="pPieceH">Слайс</div><div id="pPieceBody"></div></section>
+    <section id="pOut"><div class="rh">Выход</div><div id="pOutBody"></div><div class="rh">Раскладка выхода</div><div id="pMap"></div></section>
+  </aside>
+</div>
+<div class="mgapp tabs" id="legacy">
 <nav role="tablist" aria-label="Разделы">
   <button role="tab" data-tab="data" aria-selected="true">Данные</button>
   <button role="tab" data-tab="outs" aria-selected="false">Выходы</button>
   <button role="tab" data-tab="lay" aria-selected="false">Раскладка</button>
   <button role="tab" data-tab="gen" aria-selected="false">Генерация</button>
 </nav>
-<main>
-  <!-- ДАННЫЕ -->
+<main class="mgmain">
   <section data-pane="data">
-    <div class="card"><h2>Маски</h2><div class="in">
-      <div class="mcards" id="mCards"></div>
-      <div class="row"><button class="b" id="addMask">+ маска</button><button class="b" id="tzImport" title="Открыть файл проекта «Срочного ТЗ» (.ledmask) — его маски встанут сюда, без ввода заново">Маски из проекта ТЗ</button><input type="file" id="tzIn" accept=".ledmask,.json,.plist,application/json,application/xml,text/xml" hidden><label class="chk"><input type="checkbox" id="guides"> Круг и диагонали</label><span class="hint">Маски рисует движок «Срочного ТЗ» — как в ТЗ: сетка кабинетов, номера, надписи. Щёлкните по маске — она станет текущей для «Сохранить PNG».</span></div>
-      <div class="thumbs" id="thumbs"></div>
-    </div></div>
-  </section>
-  <!-- ВЫХОДЫ -->
-  <section data-pane="outs" hidden>
-    <div class="card"><h2>Выходы</h2><div class="in">
-      <p class="hint">Как Advanced Output в Resolume: у выхода выбирается <b>устройство</b>. Дисплей (монитор, проектор, LED-процессор) выход занимает целиком — без рамки, поверх всего, 1:1 от левого верхнего угла, разрешение берётся от дисплея. Выход можно настроить заранее: когда дисплей подключат, выход выведется на него сам; отключат — окно уберётся. Один дисплей — один выход.</p>
-      <div class="row"><button class="b acc" id="findScr">Найти дисплеи</button><button class="b" id="identScr" hidden title="На каждый дисплей — крупный номер и имя на 3 секунды">Показать номера дисплеев</button><button class="b acc" id="outsGo" hidden>Вывести на дисплеи</button><button class="b" id="allOff" title="Ctrl+Shift+D (⌘+Shift+D на Mac)">Выключить все · Ctrl+Shift+D</button><span class="hint" id="scrState"></span></div>
-      <table id="tOuts"><thead><tr><th>Вывод</th><th>Имя</th><th>Устройство</th><th title="Видеопоток выхода по сети (NDI) или внутри компьютера (Spout) — его принимает Resolume">Поток</th><th>Разрешение (px)</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table>
-      <div class="row"><button class="b" id="addOut">+ выход</button><select id="addOutRes" title="Разрешение нового виртуального выхода"></select><span class="hint">Если выход закрыл программу — Ctrl+Shift+D (⌘+Shift+D на Mac) выключит все выходы.</span></div>
-    </div></div>
-  </section>
-  <!-- РАСКЛАДКА -->
-  <section data-pane="lay" hidden>
-    <div class="card"><h2>Маски на поле выхода</h2><div class="in">
-      <div class="maprow"><span class="lbl">Маски</span><span class="hint">Перетащите маску мышью на выход — на поле выхода или на большое поле внизу. Убрать с выхода — перетащите её с поля обратно сюда.</span></div>
-      <div class="mpal" id="mPal"></div>
-      <div class="maprow"><span class="lbl">Выходы</span><span class="hint">Щелчок — открыть выход внизу. Маски можно перетаскивать с поля на поле. Правая кнопка на поле внизу — меню.</span></div>
-      <div class="ofields" id="oFields"></div>
-      <div class="row"><label>Выход <select id="layOut"></select></label><span class="hint" id="layInfo"></span>
-        <button class="b sm" id="layRow">Разложить в ряд</button><button class="b sm" id="layCol">Столбиком</button><label class="chk"><input type="checkbox" id="snap" checked> Прилипание</label></div>
-      <div class="maprow"><span class="lbl">Нарезка по кабинетам</span>
-        <button class="b acc" id="mapCab" title="Каждый кабинет — свой слайс">По кабинетам</button>
-        <button class="b" id="mapWhole" title="Без нарезки: каждая маска целиком">Целиком</button>
-        <span class="hint" id="mapInfo"></span></div>
-      <div class="inhd"><span class="lbl">Вход — маска</span><select id="inMask"></select><span class="hint">Протяните мышью по маске — получится слайс из целых кабинетов, он встанет на выход. Щелчок — выбрать слайс; у выбранного тяните край — размер, середину — сдвиг по кабинетам. Правая кнопка — меню.</span></div>
-      <div class="stage in" id="stageIn"><canvas id="cvIn"></canvas></div>
-      <div class="inhd"><span class="lbl">Выход</span><span class="selbar" id="selBar" hidden><b id="selName"></b>
-        <button class="b sm ic" id="selRot" title="Повернуть на 90° по часовой">↻ 90°</button><button class="b sm" id="selFh" title="Отразить по горизонтали">⇋ отразить</button><button class="b sm" id="selFv" title="Отразить по вертикали">⇵ отразить</button><button class="b sm danger" id="selDel" title="Убрать слайс (Delete)">Убрать</button></span></div>
-      <div class="stage" id="stage"><canvas id="cvLay"></canvas></div>
-      <table id="tLay"><thead><tr><th>На выходе</th><th>Слайс</th><th>Участок маски</th><th>X</th><th>Y</th><th></th></tr></thead><tbody></tbody></table>
-      <p class="hint">Тяните слайс мышью (Alt — без прилипания), за край или угол — меняется размер на целые кабинеты. Правая кнопка — меню: поворот, отражение, разрезать, дублировать, перенести на другой выход. Клавиши: стрелки — на 1 px, с Shift — на 10 px, R — поворот, H / V — отражение, Ctrl+D — копия, Delete — убрать. Слайс выводится 1:1, без растяжения. Красным — наложение или выход за край. Генерация идёт по маске целиком — слайсы только переносят её кабинеты на выход.</p>
-    </div></div>
-  </section>
-  <!-- ГЕНЕРАЦИЯ -->
-  <section data-pane="gen" hidden>
-    <div class="card"><h2>Генерация</h2><div class="in">
-      <div class="row"><label>Для всех масок <select id="genAll"></select></label><button class="b sm" id="genAllGo">Применить</button>
-        <label>Цикл <select id="dur"><option value="5">5 с</option><option value="10">10 с</option><option value="20">20 с</option><option value="30">30 с</option><option value="60">60 с</option></select></label></div>
-      <table id="tGen"><thead><tr><th>Маска</th><th>Генерация</th><th>Фон</th><th>Текст строки</th></tr></thead><tbody></tbody></table>
-      <p class="hint">Генерации — те же, что в тестовых видео «Формирования ТЗ», только идут вживую. Изменения во время показа применяются сразу.</p>
-    </div></div>
-    <div class="card"><h2>Просмотр выходов</h2><div class="in"><div class="pv" id="mgPv"></div><p class="hint" id="pvHint">Нажмите «▶ Старт».</p></div></div>
-  </section>
+<div class="card"><h2>Маски</h2><div class="in">
+<div class="mcards" id="mCards"></div>
+<div class="row"><button class="b" id="addMask">+ маска</button><button class="b" id="tzImport" title="Открыть файл проекта «Срочного ТЗ» (.ledmask) — его маски встанут сюда, без ввода заново">Маски из проекта ТЗ</button><input type="file" id="tzIn" accept=".ledmask,.json,.plist,application/json,application/xml,text/xml" hidden><label class="chk"><input type="checkbox" id="guides"> Круг и диагонали</label><span class="hint">Маски рисует движок «Срочного ТЗ» — как в ТЗ: сетка кабинетов, номера, надписи. Щёлкните по маске — она станет текущей для «Сохранить PNG».</span></div>
+</div></div>
+  
+<div class="card"><h2>Маски проекта</h2><div class="in">
+<div class="thumbs" id="thumbs"></div>
+</div></div>
   <div class="card"><h2>Проект</h2><div class="in"><div class="row">
     <button class="b" id="saveFile">Сохранить в файл</button><button class="b" id="openFile">Открыть файл</button><input type="file" id="fileIn" accept=".maskgen,.json" hidden>
     <button class="b" id="newProj">Новый</button><button class="b" id="updCheck" title="Проверить, нет ли новой версии на GitHub">Проверить обновления</button><button class="b" id="resetProj" title="Сбросить всё: одна маска, один выход, окна выходов закрываются">Сбросить</button><span class="hint" id="projMsg">Проект сохраняется в этом браузере сам; файл — чтобы перенести на другой компьютер.</span>
   </div></div></div>
-  <div class="card"><h2>Экспорт</h2><div class="in">
+<div class="card"><h2>Экспорт</h2><div class="in">
     <div class="row"><button class="b x" id="btnPNG" title="Текущая маска в точном разрешении, без потерь">Сохранить PNG</button><button class="b x" id="btnAllPNG" title="Все маски проекта одним архивом">Все PNG (ZIP)</button><button class="b x" id="btnOutPNG" title="Весь выход 1:1 с масками на своих местах — одним PNG для медиасервера">Кадр выхода PNG</button></div>
     <p class="hint" id="saveMsg"></p>
   </div></div>
+  </section>
+  <section data-pane="outs" hidden>
+<div class="card"><h2>Дисплеи и новый выход</h2><div class="in">
+<p class="hint">Как Advanced Output в Resolume: у каждого выхода — своё <b>устройство</b>. <b>Дисплей</b> (монитор, проектор, LED-процессор) выход занимает целиком — без рамки, поверх всего, 1:1, разрешение от дисплея; подключили позже — выход выведется сам. <b>NDI</b> — отдельный выход-видеопоток в сеть, <b>Spout</b> — в этом же компьютере: Resolume берёт его в Sources; разрешение — своё. Один дисплей — один выход.</p>
+<div class="row"><button class="b acc" id="findScr">Найти дисплеи</button><button class="b" id="identScr" hidden title="На каждый дисплей — крупный номер и имя на 3 секунды">Показать номера дисплеев</button><button class="b acc" id="outsGo" hidden>Вывести на дисплеи</button><button class="b" id="allOff" title="Ctrl+Shift+D (⌘+Shift+D на Mac)">Выключить все · Ctrl+Shift+D</button><span class="hint" id="scrState"></span></div>
+<div class="row"><button class="b" id="addOut">+ выход</button><select id="addOutRes" title="Разрешение нового виртуального выхода"></select><span class="hint">Если выход закрыл программу — Ctrl+Shift+D (⌘+Shift+D на Mac) выключит все выходы.</span></div>
+</div></div>
+  
+<div class="card"><h2>Выходы</h2><div class="in">
+<table id="tOuts"><thead><tr><th>Вывод</th><th>Имя</th><th>Устройство</th><th>Разрешение (px)</th><th>Состояние</th><th></th></tr></thead><tbody></tbody></table>
+</div></div>
+    </section>
+  <section data-pane="lay" hidden>
+<div class="lrow"><div class="card lpal"><h2>Маски</h2><div class="in">
+<div class="maprow"><span class="hint">Перетащите маску на поле выхода справа или в окно «Выход» внизу. Убрать с выхода — перетащите обратно сюда.</span></div>
+<div class="mpal" id="mPal"></div>
+</div></div>
+<div class="card lfld"><h2>Поля выходов</h2><div class="in">
+<div class="maprow"><span class="hint">Щелчок — открыть выход в окне «Выход». Маски можно переносить с поля на поле.</span></div>
+<div class="ofields" id="oFields"></div>
+</div></div></div>
+<div class="twin"><div class="card win"><h2>Вход — маска</h2><div class="in cview">
+<div class="inhd"><select id="inMask"></select><span class="hint">Протяните мышью по маске — слайс из целых кабинетов встанет на выход. Правая кнопка — меню.</span></div>
+<div class="stage in" id="stageIn"><canvas id="cvIn"></canvas></div>
+</div></div>
+<div class="card win"><h2>Выход</h2><div class="in cview">
+<div class="inhd"><select id="layOut" title="Какой выход показать"></select><span class="selbar" id="selBar" hidden><b id="selName"></b>
+        <button class="b sm ic" id="selRot" title="Повернуть на 90° по часовой">↻ 90°</button><button class="b sm" id="selFh" title="Отразить по горизонтали">⇋ отразить</button><button class="b sm" id="selFv" title="Отразить по вертикали">⇵ отразить</button><button class="b sm danger" id="selDel" title="Убрать слайс (Delete)">Убрать</button></span></div>
+<div class="stage" id="stage"><canvas id="cvLay"></canvas></div>
+</div></div></div>
+<div class="card"><h2>Нарезка и раскладка</h2><div class="in">
+<div class="maprow"><span class="lbl">Нарезка по кабинетам</span>
+        <button class="b acc" id="mapCab" title="Каждый кабинет — свой слайс">По кабинетам</button>
+        <button class="b" id="mapWhole" title="Без нарезки: каждая маска целиком">Целиком</button>
+        <span class="hint" id="mapInfo"></span></div>
+<div class="row"><span class="hint" id="layInfo"></span>
+        <button class="b sm" id="layRow">Разложить в ряд</button><button class="b sm" id="layCol">Столбиком</button><label class="chk"><input type="checkbox" id="snap" checked> Прилипание</label></div>
+</div></div>
+<div class="card"><h2>Слайсы выхода</h2><div class="in">
+<table id="tLay"><thead><tr><th>На выходе</th><th>Слайс</th><th>Участок маски</th><th>X</th><th>Y</th><th></th></tr></thead><tbody></tbody></table>
+<p class="hint">Тяните слайс мышью (Alt — без прилипания), за край или угол — меняется размер на целые кабинеты. Правая кнопка — меню: поворот, отражение, разрезать, дублировать, перенести на другой выход. Клавиши: стрелки — на 1 px, с Shift — на 10 px, R — поворот, H / V — отражение, Ctrl+D — копия, Delete — убрать. Слайс выводится 1:1, без растяжения. Красным — наложение или выход за край. Генерация идёт по маске целиком — слайсы только переносят её кабинеты на выход.</p>
+</div></div>
+  </section>
+  <section data-pane="gen" hidden>
+<div class="card"><h2>Генерация</h2><div class="in">
+<div class="row"><label>Для всех масок <select id="genAll"></select></label><button class="b sm" id="genAllGo">Применить</button>
+        <label>Цикл <select id="dur"><option value="5">5 с</option><option value="10">10 с</option><option value="20">20 с</option><option value="30">30 с</option><option value="60">60 с</option></select></label></div>
+<table id="tGen"><thead><tr><th>Маска</th><th>Генерация</th><th>Фон</th><th>Текст строки</th></tr></thead><tbody></tbody></table>
+<p class="hint">Генерации — те же, что в тестовых видео «Формирования ТЗ», только идут вживую. Изменения во время показа применяются сразу.</p>
+</div></div>
+  
+<div class="card"><h2>Просмотр выходов</h2><div class="in"><p class="hint" id="pvHint">Нажмите «▶ Старт» — здесь будет видно, что уходит на каждый выход.</p><div class="pv" id="mgPv"></div></div></div>
+    </section>
 </main>
-<footer>Генератор масок <span id="mgVer">1.6.1</span> · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
+</div>
+<footer>Генератор масок <span id="mgVer">1.9.2</span> · на движке «Срочное ТЗ» (LED Pixel Mask Generator) · © 2026 Khokhryakov Viatcheslav, Nikonov Konstantin</footer>
 <div id="ledAppHost" aria-hidden="true" inert style="position:fixed;left:-40000px;top:0;width:1600px;height:1000px;overflow:hidden;pointer-events:none;contain:strict">
 <div class="app">
   <aside class="panel" id="panel">
@@ -6303,6 +6445,8 @@ function fitStage(wh) {
 }
 function draw() {
   drawQueued = false;
+  // Генератор масок 1.6.2: редактор маски ТЗ скрыт — его холст не рисуем (каждая правка стоила ~2 с на больших проектах)
+  if (window.LEDMASK_HEADLESS) return;
   syncZoomLabel();
   if (ui.page === "mask") syncPaintUI();
   vol3dDraw();
@@ -27910,8 +28054,84 @@ const stepCabs = (which, d) => {
         return st;
       });
   }
+  // Генератор масок 1.6.2: живая генерация на общем поле и на нарезке — как тестовые видео «Срочного ТЗ» (tvMakeOne / tvMakeCut)
+  async function liveExtra(g, q) {
+    const gen = TV_GENS.some((x) => x[0] === q.gen) ? q.gen : "pacman";
+    const fps = [25, 30, 50, 60].indexOf(+q.fps) >= 0 ? +q.fps : 50, N = Math.max(fps * 2, Math.round(fps * (+q.dur > 0 ? +q.dur : 10)));
+    let logo = null;
+    if (tvNeedLogo(gen)) { try { logo = gen === "logocabtz" ? await tvAppLogoImg() : await tvLogoImg("i"); } catch (e) { logo = null; } }
+    const noMask = q.mask === false, w = g.w, h = g.h, text = typeof q.text === "string" && q.text.trim() ? q.text : TV_TICKER_TEXT;
+    if (g.k === "f") {
+      const r = await renderFieldPNG(g.f), bg = await tvBitmap(r.png);
+      const o = { bg, gen, fps, name: g.f.name, text, geoFree: q.geo !== "cab", opt: tvOpt({ opts: { [gen]: q.opt || {} } }, gen), logo, cabs: tvFieldCabs(g.f) };
+      const L = await tvCapLayer(r.png, { kind: "field", f: g.f }), cap = L ? L.cap : null;
+      if (L && L.clean) o.bg = L.clean;
+      if (L && L.box) o.capBox = L.box;
+      if (noMask) o.bg = null;
+      return { w, h, N, fps, gen, paint(c, k) { tvPaint(c, w, h, ((k % N) + N) % N, N, o); if (cap && !noMask) c.drawImage(cap, 0, 0, w, h); } };
+    }
+    // нарезка: генерация по целой исходной маске, потом кадр режется на части и укладывается, как PNG нарезки
+    const c = g.c, G = g.G, W0 = G.W0, H0 = G.H0;
+    const st2 = Object.assign({}, G.st, { line1Enabled: false, line2Enabled: false, line3Enabled: false });
+    const r = await renderBands(W0, H0, (x) => drawMask(x, st2, 1, guidesOf(st2))), bg = await tvBitmap(r.png);
+    const o = { bg: noMask ? null : bg, gen, fps, name: c.name, text, geoFree: q.geo !== "cab", opt: tvOpt({ opts: { [gen]: q.opt || {} } }, gen), logo, cabs: tvCabs(G.st) };
+    const mk = (a, b) => { const cv = document.createElement("canvas"); cv.width = a; cv.height = b; return cv; };
+    const full = mk(W0, H0), fx = full.getContext("2d");
+    let big = null;
+    if (c.big && c.big.on && !noMask) { big = mk(W0, H0); paintCutBig(big.getContext("2d"), c, G, 1); }
+    const over = mk(w, h);
+    if (!noMask) paintCut(over.getContext("2d"), c, 1, true);
+    return { w, h, N, fps, gen, paint(x, k) {
+      tvPaint(fx, W0, H0, ((k % N) + N) % N, N, o);
+      if (big) fx.drawImage(big, 0, 0);
+      x.fillStyle = "#000"; x.fillRect(0, 0, w, h);
+      for (const p of G.parts) x.drawImage(full, p.sx, p.sy, p.w, p.h, p.dx, p.dy, p.w, p.h);
+      x.drawImage(over, 0, 0);
+    } };
+  }
+  // Генератор масок 1.6.2: список «масок» Генератора по порядку — маска ({ k: "m", uid }), общее поле ({ k: "f", id })
+  // или нарезка ({ k: "c", id }). null — старый путь (только маски, по номеру в project.screens)
+  let GM_ITEMS = null;
+  const gmItem = (i) => {
+    if (!GM_ITEMS) { const st = project.screens[i]; return st ? { k: "m", st, w: dims(st)[0], h: dims(st)[1], name: st.name } : null; }
+    const it = GM_ITEMS[i]; if (!it) return null;
+    if (it.k === "m") { const st = project.screens.find((q) => q.uid === it.uid); return st ? { k: "m", st, w: dims(st)[0], h: dims(st)[1], name: st.name } : null; }
+    if (it.k === "f") { const f = project.fields.find((q) => q.id === it.id), b = f && fieldBBox(fieldRects(f)); return b ? { k: "f", f, w: b.w, h: b.h, name: f.name } : null; }
+    const c = project.cuts.find((q) => q.id === it.id), G = c && cutGeom(c); return G ? { k: "c", c, G, w: G.W, h: G.H, name: c.name } : null;
+  };
+  const gmKey = (g) => g.k === "m" ? "m:" + g.st.uid : g.k === "f" ? "f:" + g.f.id : "c:" + g.c.id;
+  window.LEDMASK_HEADLESS = true; // Генератор масок: интерфейс ТЗ скрыт — только движок
   window.LEDMASK_API = {
     version: typeof APP_VERSION !== "undefined" ? APP_VERSION : "",
+    // Генератор масок 1.6.2: сборка из списка: { type: "screen", uid, spec, tz } | { type: "field", id, f } | { type: "cut", id, c }.
+    // tz — маска из проекта «Срочного ТЗ» целиком (цвета, подписи, фигура); кабинет и размер — из spec (их правят в «Данных»).
+    // Общее поле и нарезка ссылаются на маски по uid. Возвращает [{ ok, w, h, name }] по тому же порядку.
+    buildGM(sp) {
+      sp = sp || {};
+      const list = Array.isArray(sp.items) && sp.items.length ? sp.items : [{ type: "screen", spec: {} }];
+      const scr = list.filter((x) => x.type !== "field" && x.type !== "cut");
+      const built = specScreens(scr.map((x) => x.spec || {}));
+      const screens = scr.map((x, i) => {
+        let st = built[i];
+        if (x.tz && typeof x.tz === "object") {
+          st = Object.assign({}, x.tz);
+          for (const k of ["name", "cabinetTypeName", "cabWpx", "cabHpx", "cabCols", "cabRows"]) st[k] = built[i][k];
+          st.kind = "led";
+        }
+        st.uid = String(x.uid || newUid());
+        return st;
+      });
+      const uids = new Set(screens.map((q) => q.uid));
+      const fields = list.filter((x) => x.type === "field" && x.f).map((x) => Object.assign({}, x.f, { id: String(x.id), items: (x.f.items || []).filter((it) => uids.has(String(it.uid))) })).filter((f) => f.items.length);
+      const cuts = list.filter((x) => x.type === "cut" && x.c && uids.has(String(x.c.uid))).map((x) => Object.assign({}, x.c, { id: String(x.id) }));
+      const guides = sp.guides && typeof sp.guides === "object" ? { circle: sp.guides.circle !== false, diag: sp.guides.diag !== false } : undefined;
+      loadData({ projectName: String(sp.name || "Проект").slice(0, 80), mode: "led", screens, guides, cuts, fields: fields.length ? fields : undefined });
+      project.screens.forEach((st, i) => { if (!(scr[i] && scr[i].tz)) fitMainInBlack(st); });
+      GM_ITEMS = list.map((x) => x.type === "field" ? { k: "f", id: String(x.id) } : x.type === "cut" ? { k: "c", id: String(x.id) } : { k: "m", uid: String(x.uid) });
+      syncUI();
+      changed({ forcePhys: true });
+      return list.map((x, i) => { const g = gmItem(i); return g ? { ok: true, w: g.w, h: g.h, name: g.name } : { ok: false, w: 0, h: 0, name: "" }; });
+    },
     // каталог: имя, кабинет в пикселях и миллиметрах
     catalog: () => TYPES.map((t) => ({ name: t[0], wpx: t[1], hpx: t[2], wmm: t[3], hmm: t[4], rgb: t[5] })),
     defaultType: () => DEFAULT_TYPE,
@@ -27998,12 +28218,16 @@ const stepCabs = (which, d) => {
     readTZ(text) {
       const d = /^\s*(<\?xml|<!DOCTYPE plist|<plist)/.test(String(text)) ? parsePlist(String(text)) : JSON.parse(String(text));
       if (!d || !Array.isArray(d.screens) || !d.screens.length) throw new Error("в файле нет масок «Срочного ТЗ»");
-      loadData(d);
-      return { name: d.projectName || project.name || "", masks: project.screens.map((st) => {
-        const [w, h] = dims(st), led = !st.kind || st.kind === "led";
-        return led ? { name: st.name, led: true, cab: st.cabinetTypeName || "", wpx: st.cabWpx, hpx: st.cabHpx, cols: st.cabCols, rows: st.cabRows, w, h, shape: !!(st.blackCabinets && st.blackCabinets.length) }
-          : { name: st.name, led: false, kind: st.kind, w, h };
-      }) };
+      // 1.6.2: из проекта ТЗ — только LED-маски (Генератор — для диодных экранов), общие поля из них и нарезки.
+      // Картинки общего плана и прочее не берём (тяжёлые и не нужны)
+      loadData(Object.assign({}, d, { overviewImages: [], refImages: undefined }));
+      const led = project.screens.filter((st) => !st.kind || st.kind === "led"), ledU = new Set(led.map((st) => st.uid));
+      const masks = led.map((st) => { const [w, h] = dims(st); return { uid: st.uid, name: st.name, cab: st.cabinetTypeName || "", wpx: st.cabWpx, hpx: st.cabHpx, cols: st.cabCols, rows: st.cabRows, w, h, st: JSON.parse(JSON.stringify(st)) }; });
+      const fields = project.fields.map((f) => Object.assign(JSON.parse(JSON.stringify(f)), { items: f.items.filter((it) => ledU.has(it.uid)).map((it) => Object.assign({}, it)) }))
+        .filter((f) => f.items.length >= 2).map((f) => { const b = fieldBBox(fieldRects(f)); return { f, name: f.name, w: b ? b.w : 0, h: b ? b.h : 0, n: f.items.length }; }).filter((x) => x.w && x.h);
+      const cuts = project.cuts.filter((c) => ledU.has(c.uid)).map((c) => { const G = cutGeom(c); return G ? { c: JSON.parse(JSON.stringify(c)), name: c.name, w: G.W, h: G.H, parts: G.parts.length } : null; }).filter(Boolean);
+      const skipped = project.screens.length - led.length;
+      return { name: d.projectName || project.name || "", masks, fields, cuts, skipped };
     },
     // Генератор масок 1.1.0: сохранение масок, как в «Срочном ТЗ» — PNG 1:1, имена файлов латиницей
     latin: (s, fb) => safeFile(String(s || ""), fb || "file"),
@@ -28011,7 +28235,7 @@ const stepCabs = (which, d) => {
     // кабинетам» в мэппинге «Срочного ТЗ». idxs — маски, W×H — выход. Слайс: участок маски (sx,sy,sw,sh), место на выходе
     // (x,y), поворот, номер выхода (out: 0 — этот, 1… — добавочные того же размера)
     autoMap(idxs, W, H, mode) {
-      const keys = idxs.map((i) => project.screens[i] ? "m:" + project.screens[i].uid : "").filter(Boolean);
+      const keys = idxs.map((i) => { const g = gmItem(i); return g ? gmKey(g) : ""; }).filter(Boolean);
       if (!keys.length) return { outs: 1, slices: [], info: "" };
       const o = freshOut(0);
       o.screens[0].w = W; o.screens[0].h = H; o.src = keys[0]; o.layers = keys.join(",");
@@ -28023,9 +28247,11 @@ const stepCabs = (which, d) => {
     numOptions: () => ({ formats: NUM_FORMATS.slice(), origins: NUM_ORIGINS.slice(), positions: NUM_POS.slice(), sizes: NUM_SIZES.slice(), defNum: DEF_NUM_COLOR }),
     numAuto: (i) => { const st = project.screens[i]; return st ? Math.round(numberAuto(st)) : 0; },
     async maskPNG(i) {
-      const st = project.screens[i];
-      if (!st) throw new Error("нет маски " + (i + 1));
-      const r = await renderPNG(st);
+      const g = gmItem(i);
+      if (!g) throw new Error("нет маски " + (i + 1));
+      if (g.k === "f") { const r = await renderFieldPNG(g.f); return { name: safeFile(toLatin(safeName(g.f.name, "field")), "field") + "_" + g.w + "x" + g.h + ".png", blob: new Blob([r.png], { type: "image/png" }), w: g.w, h: g.h }; }
+      if (g.k === "c") { const r = await renderCutPNG(g.c); return { name: safeFile(toLatin(cutFileBase(g.c)), "cut") + ".png", blob: new Blob([r.png], { type: "image/png" }), w: g.w, h: g.h }; }
+      const st = g.st, r = await renderPNG(st);
       return { name: maskFileBase(st) + ".png", blob: new Blob([r.png], { type: "image/png" }), w: dims(st)[0], h: dims(st)[1] };
     },
     async allPNG(zipName) {
@@ -28035,9 +28261,11 @@ const stepCabs = (which, d) => {
       return { name: (zipName || safeFile(toLatin(safeName(project.name, "Masks"))) + "_PNG") + ".zip", blob: z, count: pngs.length };
     },
     async live(i, q) {
-      let st = project.screens[i];
-      if (!st) throw new Error("нет маски " + (i + 1));
+      const g = gmItem(i);
+      if (!g) throw new Error("нет маски " + (i + 1));
       q = q || {};
+      if (g.k !== "m") return liveExtra(g, q);
+      let st = g.st;
       const [w, h] = dims(st), gen = TV_GENS.some((g) => g[0] === q.gen) ? q.gen : "pacman";
       const fps = [25, 30, 50, 60].indexOf(+q.fps) >= 0 ? +q.fps : 50, N = Math.max(fps * 2, Math.round(fps * (+q.dur > 0 ? +q.dur : 10)));
       // Генератор масок 1.0.2: «Реальный пиксель» (сетка, ряды через один) — генерация идёт по полному кабинету
@@ -28082,13 +28310,18 @@ const stepCabs = (which, d) => {
     // 4.4: превью масок — те же картинки, что уйдут в ТЗ (drawMask), уменьшенные: [{ name, w, h, url }]
     preview(maxW, maxH) {
       const mw = Math.max(64, +maxW || 900), mh = Math.max(64, +maxH || 400);
-      return project.screens.map((st) => {
-        const [W, H] = dims(st), k = Math.min(1, mw / W, mh / H), cv = document.createElement("canvas");
+      const n = GM_ITEMS ? GM_ITEMS.length : project.screens.length, out = [];
+      for (let i = 0; i < n; i++) {
+        const g = gmItem(i);
+        if (!g) { out.push(null); continue; }
+        const W = g.w, H = g.h, k = Math.min(1, mw / W, mh / H), cv = document.createElement("canvas");
         cv.width = Math.max(1, Math.round(W * k));
         cv.height = Math.max(1, Math.round(H * k));
-        drawMask(cv.getContext("2d"), st, k, guidesOf(st));
-        return { name: st.name, w: W, h: H, url: cv.toDataURL("image/png") };
-      });
+        const x = cv.getContext("2d");
+        if (g.k === "m") drawMask(x, g.st, k, guidesOf(g.st)); else if (g.k === "f") paintField(x, g.f, k); else paintCut(x, g.c, k);
+        out.push({ name: g.name, w: W, h: H, url: cv.toDataURL("image/png") });
+      }
+      return out;
     },
     // 4.5: превью общих полей и нарезок — как они уйдут в ТЗ: { fields: [{ name, w, h, url, uids }], cuts: [{ name, w, h, url, uid }] }
     previewExtra(maxW, maxH) {
@@ -30929,15 +31162,18 @@ window.addEventListener("keydown", (e) => {
   // 1.0.4: «Свой кабинет» — пиксели вписаны вручную; размер в мм у своего кабинета 500×500, как в «Срочном ТЗ»
   const CUSTOM = "__custom__";
   const typeOfM = (m) => CAT.find((c) => c.name === m.cab) || CAT.find((c) => c.name === A.defaultType()) || CAT[0];
-  const cabOf = (m) => m.cab === CUSTOM ? { name: "Свой кабинет", wpx: Math.max(1, m.wpx | 0 || 128), hpx: Math.max(1, m.hpx | 0 || 128), wmm: 500, hmm: 500, rgb: (CAT.find((c) => c.name === A.defaultType()) || {}).rgb || [60, 60, 60], custom: true } : typeOfM(m);
+  // 1.6.2: общее поле и нарезка из «Срочного ТЗ» — кабинет берут у своей (первой) маски, размер — от движка
+  const isExtra = (m) => m && (m.kind === "field" || m.kind === "cut");
+  const baseOf = (m) => { const id = m.kind === "field" ? m.f && m.f.items && m.f.items[0] && m.f.items[0].uid : m.c && m.c.uid; const b = id && P.masks.find((q) => q.id === id); return b && !isExtra(b) ? b : null; };
+  const cabOf = (m) => isExtra(m) ? (baseOf(m) ? cabOf(baseOf(m)) : { name: "", wpx: 128, hpx: 128, wmm: 500, hmm: 500, rgb: [60, 60, 60] }) : m.cab === CUSTOM ? { name: "Свой кабинет", wpx: Math.max(1, m.wpx | 0 || 128), hpx: Math.max(1, m.hpx | 0 || 128), wmm: 500, hmm: 500, rgb: (CAT.find((c) => c.name === A.defaultType()) || {}).rgb || [60, 60, 60], custom: true } : typeOfM(m);
   const validCab = (m) => m.cab === CUSTOM || CAT.some((c) => c.name === m.cab);
   // 1.0.1: сетка (Естеч, Диколор 128×128) — «Реальный пиксель» по умолчанию включён: ряды через один, высота кабинета вдвое меньше
   const isMesh = (m) => /сетка/i.test(cabOf(m).name);
-  const realOn = (m) => isMesh(m) && m.real !== false;
+  const realOn = (m) => isExtra(m) ? !!(baseOf(m) && realOn(baseOf(m))) : isMesh(m) && m.real !== false;
   const cabHOf = (m) => { const c = cabOf(m); return realOn(m) ? Math.max(1, Math.round(c.hpx / 2)) : c.hpx; };
   // разрешение — как у движка: до чётного (evenPx), иначе раскладка на выходе съедет на пиксель
   const even = (v) => { v = Math.ceil(+v - 1e-6); return v % 2 ? v + 1 : v; };
-  const resOf = (m) => { const c = cabOf(m); return [even(c.wpx * m.cols), even(cabHOf(m) * m.rows)]; };
+  const resOf = (m) => { if (isExtra(m)) return [Math.max(2, m.w | 0), Math.max(2, m.h | 0)]; const c = cabOf(m); return [even(c.wpx * m.cols), even(cabHOf(m) * m.rows)]; };
   const maskById = (id) => P.masks.find((m) => m.id === id);
   const sel = (opts, val, on) => { const s = el("select", { on: { change: on } }, opts.map(([v, t]) => el("option", { value: v, text: t }))); s.value = val; return s; };
   // 1.2.0: КАЛЬКУЛЯТОР в полях — 1920/192, 8*0,5, (192+8)*4, 3840 / 2, 5x3 (x и × — умножение)
@@ -30959,7 +31195,18 @@ window.addEventListener("keydown", (e) => {
   let dirty = true;
   function engine() {
     if (!dirty) return;
-    A.build({ name: "Генератор масок", guides: { circle: !!P.guides, diag: !!P.guides }, screens: P.masks.map((m) => ({ name: m.name, cabinet: m.cab === CUSTOM ? A.defaultType() : cabOf(m).name, realPx: realOn(m), wpx: m.cab === CUSTOM ? cabOf(m).wpx : 0, hpx: m.cab === CUSTOM ? cabOf(m).hpx : 0, cols: m.cols, rows: m.rows })) });
+    // 1.6.2: маски, маски из ТЗ (как есть: цвета, подписи, фигура), общие поля и нарезки — одним списком, по порядку
+    const R = A.buildGM({ name: "Генератор масок", guides: { circle: !!P.guides, diag: !!P.guides }, items: P.masks.map((m) => {
+      if (m.kind === "field") return { type: "field", id: m.id, f: m.f };
+      if (m.kind === "cut") return { type: "cut", id: m.id, c: m.c };
+      return { type: "screen", uid: m.id, tz: m.tz || null, spec: { name: m.name, cabinet: m.cab === CUSTOM ? A.defaultType() : cabOf(m).name, realPx: realOn(m), wpx: m.cab === CUSTOM ? cabOf(m).wpx : 0, hpx: m.cab === CUSTOM ? cabOf(m).hpx : 0, cols: m.cols, rows: m.rows } };
+    }) });
+    P.masks.forEach((m, i) => {
+      if (!isExtra(m)) return;
+      const r = R[i] || {};
+      m.ok = !!r.ok;
+      if (r.ok) { m.w = r.w; m.h = r.h; const c = cabOf(m), ch = cabHOf(m); m.cols = Math.max(1, Math.round(r.w / c.wpx)); m.rows = Math.max(1, Math.round(r.h / ch)); }
+    });
     dirty = false;
   }
   const thumbCache = {};
@@ -31093,11 +31340,27 @@ window.addEventListener("keydown", (e) => {
     $("saveMsg").classList.remove("warn");
   }
   let refresh = () => {};
+  // 1.6.2: общее поле и нарезка из «Срочного ТЗ» — своя карточка: имя, размер, из каких масок (правят в ТЗ)
+  function extraCard(m, i, cbox) {
+    const r = resOf(m), fld = m.kind === "field";
+    const names = fld ? (m.f.items || []).map((it) => { const q = maskById(it.uid); return q ? q.name : null; }).filter(Boolean) : [];
+    const base = !fld && maskById(m.c && m.c.uid);
+    const what = fld ? "Общее поле — масок: " + names.length + " (" + names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") + ")" : "Нарезка маски «" + (base ? base.name : "—") + "»";
+    return el("div", { class: "mcard xcard" + (i === curM ? " cur" : ""), on: { pointerdown: () => { if (curM !== i) { curM = i; cbox.querySelectorAll(".mcard").forEach((x, j) => x.classList.toggle("cur", j === i)); expHint(); } } } }, [
+      el("div", { class: "hd" }, [el("span", { class: "bar" }), el("b", { text: (fld ? "ОБЩЕЕ ПОЛЕ " : "НАРЕЗКА ") + (i + 1) }),
+        el("input", { type: "text", value: m.name, "data-k": m.id + ":name", "aria-label": "Имя", on: { change: (e) => { m.name = e.target.value.trim() || m.name; if (m.f) m.f.name = m.name; if (m.c) m.c.name = m.name; changed(); } } }),
+        el("button", { class: "b sq ic", title: "Убрать", "aria-label": "Убрать " + m.name, html: ICON.x, disabled: P.masks.length < 2, on: { click: () => { P.masks.splice(i, 1); for (const o of P.outs) o.place = o.place.filter((q) => q.mask !== m.id); curM = Math.min(curM, P.masks.length - 1); changed(); } } })]),
+      el("div", { class: "fr" }, [el("label", { text: "Из проекта ТЗ" }), el("div", { class: "ctl" }, [el("span", { class: "hint", text: m.ok === false ? "нет его масок — общее поле пустое" : what })])]),
+      el("div", { class: "fr" }, [el("label", { text: "Разрешение" }), el("div", { class: "ctl" }, [el("span", { class: "resv", text: r[0] + "×" + r[1] }), el("span", { class: "hint", text: fld ? "собирается из масок выше — правьте маски" : "части — как в «Срочном ТЗ»" })])])
+    ]);
+  }
   function drawData() {
     const cbox = $("mCards"), fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
     cbox.textContent = "";
     const refs = [];
     P.masks.forEach((m, i) => {
+      if (i !== curM) return; // 1.9.0: справа в «Свойствах» — только выбранная маска
+      if (isExtra(m)) { cbox.appendChild(extraCard(m, i, cbox)); return; }
       const c = cabOf(m), r = resOf(m);
       const setPx = (w, h) => {
         w = Math.max(1, Math.min(4096, Math.round(w))); h = Math.max(1, Math.min(4096, Math.round(h)));
@@ -31148,10 +31411,14 @@ window.addEventListener("keydown", (e) => {
     $("guides").checked = !!P.guides;
     // превью — сам движок, как в ТЗ
     engine();
-    const dpr = Math.min(3, window.devicePixelRatio || 1), pv = A.preview(Math.round(260 * dpr), Math.round(120 * dpr)), box = $("thumbs");
+    const pv = previews(), box = $("thumbs");
     box.textContent = "";
-    pv.forEach((p) => { const k = Math.min(260 / p.w, 120 / p.h); box.appendChild(el("figure", {}, [el("img", { src: p.url, alt: p.name, style: "width:" + Math.max(1, Math.round(p.w * k)) + "px;height:" + Math.max(1, Math.round(p.h * k)) + "px" }), el("figcaption", { text: p.w + "×" + p.h + " — " + p.name })])); });
-    A.preview(1400, 800).forEach((p, i) => { const m = P.masks[i]; if (m) { const im = new Image(); im.src = p.url; thumbCache[m.id] = im; } }); // для раскладки — покрупнее
+    // 1.7.0: справа — крупные картинки; щелчок — выбрать маску (её карточка слева)
+    // одна маска — на всю ширину, несколько — по две в ряд; пропорции маски сохраняются
+    const one = pv.filter(Boolean).length === 1, FW = (box.clientWidth || 1100) - 36;
+    const BW = Math.max(260, one ? FW : FW / 2 - 16), BH = Math.max(140, one ? innerHeight * 0.62 : innerHeight * 0.34);
+    pv.forEach((p, i) => { if (!p) return; const k = Math.min(BW / p.w, BH / p.h);
+      box.appendChild(el("figure", { class: i === curM ? "cur" : "", title: "Выбрать — карточка слева", on: { click: () => { curM = i; drawData(); const c = $("mCards").children[i]; if (c) c.scrollIntoView({ block: "nearest", behavior: "smooth" }); } } }, [el("img", { src: p.url, alt: p.name, style: "width:" + Math.max(1, Math.round(p.w * k)) + "px;height:" + Math.max(1, Math.round(p.h * k)) + "px" }), el("figcaption", { text: p.w + "×" + p.h + " — " + p.name })])); });
   }
 
   // ---- ВЫХОДЫ — как Advanced Output в Resolume (1.0.8)
@@ -31169,10 +31436,19 @@ window.addEventListener("keydown", (e) => {
   const scrText = (s, i) => "Дисплей " + (i + 1) + " · " + scrName(s, i) + " · " + physW(s) + "×" + physH(s) + (s.isPrimary ? " · здесь программа" : "");
   const scrMem = (s) => ({ id: s.id != null ? String(s.id) : "", label: s.label || "", pw: physW(s), ph: physH(s), left: s.left, top: s.top });
   // старые проекты: o.screen (имя дисплея) → устройство «дисплей»
+  const outMig = [];
   function normOut(o) {
     if (o.dev === undefined) { o.dev = o.screen ? "display" : "virtual"; if (o.screen) o.disp = { id: "", label: o.screen, pw: o.w, ph: o.h }; delete o.screen; }
     if (o.on === undefined) o.on = true;
     if (o.dev === "window") o.dev = "virtual"; // 1.1.2: «Окно — для проверки» убрано
+    // 1.8.0: NDI и Spout — отдельные выходы (устройство выхода), как в Resolume. Старые кнопки NDI / Spout у выхода:
+    // у виртуального — он сам становится NDI- (Spout-) выходом; у дисплея — рядом появляется такой же NDI- (Spout-) выход
+    if (o.ndi || o.spout) {
+      const kinds = ["ndi", "spout"].filter((k) => o[k]);
+      delete o.ndi; delete o.spout; delete o.ndiErr; delete o.spoutErr;
+      if (o.dev === "virtual") o.dev = kinds.shift();
+      for (const k of kinds) outMig.push({ id: uid(), name: o.name + " " + (k === "ndi" ? "NDI" : "Spout"), w: o.w, h: o.h, dev: k, on: true, place: JSON.parse(JSON.stringify(o.place || [])) });
+    }
     return o;
   }
   // какой подключённый дисплей принадлежит выходу: id → имя+разрешение+место → имя+разрешение → имя (без чужих)
@@ -31300,7 +31576,7 @@ window.addEventListener("keydown", (e) => {
     for (const o of P.outs) {
       const S = streams[o.id] || (streams[o.id] = {});
       for (const kind of ["ndi", "spout"]) {
-        const want = !!(o.on && o[kind] && C[kind]), have = S[kind], name = streamName(o);
+        const want = !!(o.on && o.dev === kind && C[kind]), have = S[kind], name = streamName(o);
         if (have && (!want || have.name !== name)) { STR.close(have.id); delete S[kind]; }
         if (want && !S[kind] && !(S["p" + kind])) {
           S["p" + kind] = true;
@@ -31310,17 +31586,33 @@ window.addEventListener("keydown", (e) => {
       }
     }
     for (const id in streams) if (!P.outs.some((o) => o.id === id)) { for (const k of ["ndi", "spout"]) if (streams[id][k]) STR.close(streams[id][k].id); delete streams[id]; }
+    idleStreams();
     drawStreamState();
+  }
+  // 1.6.2: поток виден в Resolume сразу, как включили NDI / Spout, — без показа в нём чёрный кадр 5 раз в секунду
+  // (Spout-источник появляется только с первым кадром, NDI без кадров — пустой). После «Старта» — генерация.
+  let idleT = 0;
+  function idleStreams() {
+    const any = Object.values(streams).some((S) => S && (S.ndi || S.spout));
+    if (any && !running && !idleT) idleT = setInterval(() => { if (running) { clearInterval(idleT); idleT = 0; return; } sendStreams(0, true); }, 200);
+    if ((!any || running) && idleT) { clearInterval(idleT); idleT = 0; }
   }
   // кадр выхода целиком 1:1 → RGBA → NDI / Spout
   function sendStreams(k, black) {
     if (!STR) return;
     for (const o of P.outs) {
       const S = streams[o.id]; if (!S || (!S.ndi && !S.spout)) continue;
-      let c = sCv[o.id];
-      if (!c || c.canvas.width !== o.w || c.canvas.height !== o.h) { const cv = document.createElement("canvas"); cv.width = o.w; cv.height = o.h; c = sCv[o.id] = cv.getContext("2d", { willReadFrequently: true }); }
-      if (black) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#000"; c.fillRect(0, 0, o.w, o.h); } else compose(c, o, k);
-      const px = c.getImageData(0, 0, o.w, o.h).data;
+      let px;
+      if (black) { // чёрный кадр — готовый буфер (RGBA 0,0,0,255), без рисования
+        const key = o.w + "x" + o.h;
+        if (!sendStreams.blk || sendStreams.blk.key !== key) { const b = new Uint8ClampedArray(o.w * o.h * 4); for (let i = 3; i < b.length; i += 4) b[i] = 255; sendStreams.blk = { key, b }; }
+        px = sendStreams.blk.b;
+      } else {
+        let c = sCv[o.id];
+        if (!c || c.canvas.width !== o.w || c.canvas.height !== o.h) { const cv = document.createElement("canvas"); cv.width = o.w; cv.height = o.h; c = sCv[o.id] = cv.getContext("2d", { willReadFrequently: true }); }
+        compose(c, o, k);
+        px = c.getImageData(0, 0, o.w, o.h).data;
+      }
       if (S.ndi) STR.send(S.ndi.id, px, o.w, o.h, P.fps);
       if (S.spout) STR.send(S.spout.id, px, o.w, o.h, P.fps);
     }
@@ -31333,7 +31625,7 @@ window.addEventListener("keydown", (e) => {
     const C = caps(), btn = (kind, label) => {
       const ok = C[kind], on = !!o[kind];
       return el("button", { class: "b sm onoff" + (on && ok ? " on" : ""), disabled: !ok, "aria-pressed": on && ok ? "true" : "false",
-        title: ok ? (on ? "Выключить " : "Включить ") + label + " — в Resolume: Sources → " + label + " → «" + streamName(o) + "»" : (kind === "ndi" ? C.ndiErr : C.spoutErr) || label + " недоступен",
+        title: ok ? (on ? "Выключить " : "Включить ") + label + " — в Resolume: Sources → " + label + " → «" + streamName(o) + "»" + (kind === "ndi" ? ". Resolume на другом компьютере не видит поток — разрешите «Генератору масок» доступ к сети в брандмауэре Windows (частная сеть)" : ". Spout — только на этом же компьютере") : (kind === "ndi" ? C.ndiErr : C.spoutErr) || label + " недоступен",
         text: label, on: { click: () => { o[kind] = !o[kind]; delete o[kind + "Err"]; changed("pos"); syncStreams(); } } });
     };
     return el("td", {}, [el("span", { class: "strm" }, [btn("ndi", "NDI"), btn("spout", "Spout")]), el("div", { class: "hint strst", "data-st": o.id })]);
@@ -31344,12 +31636,12 @@ window.addEventListener("keydown", (e) => {
       const o = P.outs.find((q) => q.id === d.dataset.st), S = o && streams[o.id]; if (!o) return;
       const parts = [];
       for (const kind of ["ndi", "spout"]) {
-        if (!o[kind]) continue;
+        if (o.dev !== kind) continue;
         const h = S && S[kind], st = h && STR.stats(h.id), err = o[kind + "Err"] || (st && st.err);
         if (err) parts.push((kind === "ndi" ? "NDI" : "Spout") + ": ошибка — " + err);
         else if (!o.on) parts.push((kind === "ndi" ? "NDI" : "Spout") + ": выход выключен");
         else if (!st) parts.push((kind === "ndi" ? "NDI" : "Spout") + ": запускается…");
-        else parts.push((kind === "ndi" ? "NDI" : "Spout") + (running ? " идёт" : " готов — запустите «Генерацию»") + (kind === "ndi" && st.conn >= 0 ? " · принимают: " + st.conn : ""));
+        else parts.push((kind === "ndi" ? "NDI" : "Spout") + (running ? " идёт" : " — чёрный, «Старт» — генерация") + (kind === "ndi" && st.conn >= 0 ? " · принимают: " + st.conn : "") + (st.frames ? "" : " · кадров ещё нет"));
       }
       d.textContent = parts.length ? parts.join(" · ") + " · «" + streamName(o) + "»" : "";
     });
@@ -31357,6 +31649,7 @@ window.addEventListener("keydown", (e) => {
   function allOff() { for (const o of P.outs) o.on = false; sync(false); $("state").textContent = "Все выходы выключены (Ctrl+Shift+D)"; }
   function setDev(o, v) {
     if (v === "virtual" || v === "window") { o.dev = v; }
+    else if (v === "ndi" || v === "spout") { o.dev = v; o.on = true; delete o[v + "Err"]; }
     else {
       const L = screens(), s = L[+v.slice(1)];
       if (!s) return;
@@ -31371,7 +31664,13 @@ window.addEventListener("keydown", (e) => {
   }
   function outState(o) {
     if (!o.on) return ["", "выключен"];
-    if (o.dev === "virtual") return (o.ndi || o.spout) && NATIVE ? ["on", "виртуальный — только видеопоток"] : ["", "виртуальный — только в раскладке, никуда не выводит"];
+    if (o.dev === "ndi" || o.dev === "spout") {
+      const K = o.dev === "ndi" ? "NDI" : "Spout", C = caps();
+      if (!NATIVE) return ["", K + "-выход — работает в программе для Windows"];
+      if (!C[o.dev]) return ["wait", K + " недоступен: " + ((o.dev === "ndi" ? C.ndiErr : C.spoutErr) || "нет модуля")];
+      return ["on", K + "-выход"];
+    }
+    if (o.dev === "virtual") return ["", "виртуальный — только в раскладке, никуда не выводит"];
     if (o.dev === "window") return isOpen(o) ? ["on", "окно открыто (для проверки)"] : ["wait", "окно не открыто — нажмите «Вывести на дисплеи»"];
     const s = findScreen(o);
     if (!s) return ["wait", "ждёт дисплей «" + ((o.disp && o.disp.label) || "?") + "» — выведет сам, когда его подключат"];
@@ -31383,35 +31682,41 @@ window.addEventListener("keydown", (e) => {
     [3840, 1080, "2× Full HD"], [3840, 2160, "4K UHD"], [3840, 2400, "WQUXGA"], [4096, 2160, "4K DCI"], [7680, 4320, "8K"]];
   const stdOpts = () => OUT_STD.map((r) => [r[0] + "x" + r[1], r[0] + "×" + r[1] + " · " + r[2]]);
   const stdOf = (o) => OUT_STD.some((r) => r[0] === o.w && r[1] === o.h) ? o.w + "x" + o.h : "";
-  function drawOuts() {
-    const tb = $("tOuts").tBodies[0];
-    tb.textContent = "";
+  // 1.9.0: ячейки выхода — и для таблицы (скрытой, её проверяет самотест), и для панели «Свойства» справа
+  function outCells(o, i) {
     const L = screens();
-    P.outs.forEach((o, i) => {
       normOut(o);
       const [k, t] = outState(o), s = findScreen(o);
-      const opts = [["virtual", "Виртуальный — без вывода"]].concat(L.map((x, j) => {
+      const C = caps(), na = (k) => !NATIVE ? " (в программе для Windows)" : C[k] ? "" : " — недоступно";
+      const opts = L.map((x, j) => {
         const owner = P.outs.find((q) => q !== o && q.dev === "display" && findScreen(q) === x);
         return ["s" + j, scrText(x, j) + (owner ? " — занят: " + owner.name : "")];
-      }));
+      }).concat([["ndi", "NDI — видеопоток в сеть" + na("ndi")], ["spout", "Spout — видеопоток в этом компьютере" + na("spout")], ["virtual", "Виртуальный — без вывода"]]);
       let cur = o.dev;
       if (o.dev === "display") { if (s) cur = "s" + L.indexOf(s); else { cur = "lost"; opts.push(["lost", ((o.disp && o.disp.label) || "Дисплей") + " · " + o.w + "×" + o.h + " — не подключён"]); } }
       const resCell = o.dev === "display"
         ? el("td", { style: "white-space:nowrap" }, [el("span", { class: "resv", text: o.w + "×" + o.h }), el("span", { class: "hint", text: " от дисплея" })])
         : el("td", { style: "white-space:nowrap" }, [sel([["", "Своё"]].concat(stdOpts()), stdOf(o), (e) => { if (!e.target.value) return; const [w, h] = e.target.value.split("x").map(Number); o.w = w; o.h = h; refit(o); changed("pos"); }), " ",
             num(o.w, 16, 16384, (v) => { o.w = v; refit(o); changed("pos"); }), " × ", num(o.h, 16, 16384, (v) => { o.h = v; refit(o); changed("pos"); })]);
-      tb.appendChild(el("tr", {}, [
+      return [
         el("td", {}, [el("button", { class: "b sm onoff" + (o.on ? " on" : ""), "aria-pressed": o.on ? "true" : "false", title: o.on ? "Выключить выход" : "Включить выход", text: o.on ? "ВКЛ" : "выкл", on: { click: () => { o.on = !o.on; changed("pos"); sync(true); } } })]),
-        el("td", {}, [el("input", { type: "text", value: o.name, style: "width:140px", "aria-label": "Имя выхода", on: { change: (e) => { o.name = e.target.value.trim() || o.name; refit(o); changed("pos"); } } })]),
+        el("td", {}, [el("input", { type: "text", value: o.name, style: "width:140px", "aria-label": "Имя выхода", on: { change: (e) => { o.name = e.target.value.trim() || o.name; refit(o); changed("pos"); syncStreams(); } } })]),
         el("td", {}, [sel(opts, cur, (e) => { if (e.target.value !== "lost") setDev(o, e.target.value); })]),
-        streamCell(o),
         resCell,
-        el("td", {}, [el("span", { class: "dot " + k }), t]),
+        el("td", {}, [el("span", { class: "dot " + k }), t, (o.dev === "ndi" || o.dev === "spout") && STR ? el("div", { class: "hint strst", "data-st": o.id }) : null]),
         el("td", {}, [el("button", { class: "b sq ic", title: "Убрать выход", "aria-label": "Убрать выход " + o.name, html: ICON.x, disabled: P.outs.length < 2, on: { click: () => { closeOut(o); P.outs.splice(i, 1); if (layId === o.id) layId = P.outs[0].id; changed("pos"); sync(false); } } })])
-      ]));
-    });
+      ];
   }
+  function drawOuts() {
+    const tb = $("tOuts").tBodies[0];
+    tb.textContent = "";
+    P.outs.forEach((o, i) => { tb.appendChild(el("tr", {}, outCells(o, i))); });
+    if (outMig.length) setTimeout(flushOutMig, 0);
+  }
+
   function refit(o) { const x = wins[o.id]; if (x && !x.w.closed) x.fit(); }
+  // 1.8.0: перенос старых кнопок NDI / Spout — новые выходы добавляются после перерисовки
+  function flushOutMig() { if (!outMig.length) return; P.outs.push(...outMig.splice(0)); changed("pos"); syncStreams(); }
 
   // ---- РАСКЛАДКА: поле выхода, маски 1:1, тянуть, прилипание к краям и соседям
   let layId = null, LV = { s: 0.1, ox: 0, oy: 0 }, drag = null;
@@ -31437,17 +31742,22 @@ window.addEventListener("keydown", (e) => {
   }
   const qName = (q, m) => q.cut ? (q.name || "Слайс") : m.name;
   // ---- 1.5.0: маски картинками (как в «Данных») и выходы полями — маску перетаскивают мышью на поле
-  let palKey = "", palUrls = [], dragM = null;
-  function palPreviews() {
-    const key = JSON.stringify(P.masks.map((m) => [m.id, m.name, m.cab, m.cols, m.rows, m.wpx, m.hpx, m.real])) + "|" + !!P.guides;
-    if (key !== palKey) {
+  let dragM = null;
+  // 1.6.2: картинки масок — один раз, пока маски не изменились (раньше — заново при каждой перерисовке «Данных» и
+  // «Раскладки»: с десятком больших масок из ТЗ программа надолго замирала). Одна крупная картинка на маску —
+  // и для «Данных», и для «Масок» в раскладке, и для полей выходов.
+  let pvKey = "", pvList = [];
+  function previews() {
+    const key = JSON.stringify(P.masks.map((m) => [m.id, m.name, m.cab, m.cols, m.rows, m.wpx, m.hpx, m.real, m.kind || "", m.kind ? JSON.stringify(m.f || m.c) : ""])) + "|" + !!P.guides;
+    if (key !== pvKey || dirty) {
       engine();
-      palUrls = A.preview(440, 200);
-      if (!P.masks.every((m) => thumbCache[m.id] && thumbCache[m.id].naturalWidth)) A.preview(1400, 800).forEach((q, i) => { const m = P.masks[i]; if (m) { const im = new Image(); im.onload = () => paintLay(); im.src = q.url; thumbCache[m.id] = im; } });
-      palKey = key;
+      pvList = A.preview(1400, 800);
+      pvList.forEach((q, i) => { const m = P.masks[i]; if (m && q) { const im = new Image(); im.onload = () => paintLay(); im.src = q.url; thumbCache[m.id] = im; } });
+      pvKey = key;
     }
-    return palUrls;
+    return pvList;
   }
+  const palPreviews = previews;
   // одна маска — по умолчанию она уже лежит на выходе
   function oneMaskDefault() {
     if (P.masks.length !== 1 || !P.outs.length) return;
@@ -31477,9 +31787,9 @@ window.addEventListener("keydown", (e) => {
     box.textContent = "";
     P.outs.forEach((o) => {
       // 1.5.2: поля выходов крупнее — по ширине раздела, до 2 в ряд (одно — до 720 px)
-      const bw = Math.max(320, ($("oFields").clientWidth || 1200) - 24), one = P.outs.length === 1, k = Math.min((one ? Math.min(720, bw) : Math.min(560, bw / 2 - 30)) / o.w, (one ? 400 : 320) / o.h), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const bw = Math.max(320, ($("oFields").clientWidth || 1200) - 24), one = P.outs.length === 1, k = Math.min((one ? Math.min(300, bw) : Math.min(240, bw / 2 - 20)) / o.w, (one ? 150 : 120) / o.h), dpr = Math.min(2, window.devicePixelRatio || 1);
       const cv = el("canvas", { width: Math.round(o.w * k * dpr), height: Math.round(o.h * k * dpr), style: "width:" + Math.round(o.w * k) + "px;height:" + Math.round(o.h * k) + "px" });
-      const f = el("figure", { class: o === cur ? "cur" : "", title: "Щелчок — открыть этот выход; перетащите сюда маску", on: { click: () => { layId = o.id; selId = null; drawLay(); } } }, [cv, el("figcaption", {}, [el("b", { text: o.name }), " · " + o.w + "×" + o.h])]);
+      const f = el("figure", { class: o === cur ? "cur" : "", title: "Щелчок — открыть этот выход; перетащите сюда маску", on: { click: () => { layId = o.id; selId = null; drawLay(); } } }, [cv, el("figcaption", {}, [el("b", { text: o.name }), " · " + o.w + "×" + o.h + " · ", el("span", { class: "fdev" + (o.on && o.dev !== "virtual" ? " on" : ""), text: devTxt(o) })])]);
       dropZone(f, (e) => { const b = cv.getBoundingClientRect(); return [o, (e.clientX - b.left) / k, (e.clientY - b.top) / k]; });
       // маску с маленького поля можно утащить на другое поле или обратно в «Маски»
       cv.addEventListener("pointerdown", (e) => {
@@ -31579,7 +31889,7 @@ window.addEventListener("keydown", (e) => {
       const src = pieceSrc(q, m), id = pid(q);
       tb.appendChild(el("tr", { class: id === selId ? "sel" : "", on: { click: (e) => { if (e.target.closest("input,button")) return; selId = id; drawLay(); } } }, [
         el("td", {}, [q.cut ? el("span", { class: "dot on" }) : el("input", { type: "checkbox", checked: q.on, "aria-label": "Маска " + m.name + " на выходе", on: { change: (e) => { q.on = e.target.checked; changed("pos"); } } })]),
-        el("td", { text: qName(q, m) + (q.rot ? " · " + q.rot + "°" : "") + (q.fh || q.fv ? " · отраж." : "") }),
+        el("td", { text: qName(q, m) + (q.rot ? " · " + q.rot + "°" : "") + (q.fh || q.fv ? " · отраж." : ""), title: "Участок маски: " + (q.cut ? src[2] + "×" + src[3] + " с " + src[0] + "," + src[1] : src[2] + "×" + src[3] + " целиком") }),
         el("td", { class: "res", text: q.cut ? src[2] + "×" + src[3] + " с " + src[0] + "," + src[1] : src[2] + "×" + src[3] + " целиком" }),
         el("td", {}, [num(q.x, -16384, 16384, (v) => { q.x = v; changed("pos"); })]),
         el("td", {}, [num(q.y, -16384, 16384, (v) => { q.y = v; changed("pos"); })]),
@@ -31594,8 +31904,12 @@ window.addEventListener("keydown", (e) => {
     im.value = sq ? sq.mask : (P.masks.some((m) => m.id === cur) ? cur : (P.masks[0] || {}).id);
     selBarUpd();
     drawPal(); drawFields();
+    if (!ONE && tab === "lay") fitTwin();
     paintLay();
+    drawSideSoon();
   }
+  let sideQ = false;
+  function drawSideSoon() { if (sideQ) return; sideQ = true; queueMicrotask(() => { sideQ = false; drawSide(); }); }
   function selPiece() { const o = curOut(); return o.place.find((q) => q.id && q.id === selId && (q.on || q.cut)) || null; }
   function selBarUpd() {
     const q = selPiece(), m = q && maskById(q.mask);
@@ -31742,7 +32056,7 @@ window.addEventListener("keydown", (e) => {
   }
   const imgOf = (m) => { const f = frames[m.id]; if (f) return [f, 1]; const im = thumbCache[m.id]; if (im && im.naturalWidth) return [im, im.naturalWidth / resOf(m)[0]]; return [null, 1]; };
   function paintLay() {
-    const o = curOut(), cv = $("cvLay"), box = $("stage"), Wd = Math.max(300, box.clientWidth), Hd = Math.round(Math.min(560, Math.max(240, Wd * o.h / o.w + 40)));
+    const o = curOut(), cv = $("cvLay"), box = $("stage"), Wd = Math.max(300, box.clientWidth), Hd = box.closest(".cview") ? Math.max(200, box.clientHeight) : Math.round(Math.min(Math.max(560, innerHeight * 0.62), Math.max(240, Wd * o.h / o.w + 40)));
     const r = window.devicePixelRatio || 1;
     cv.width = Wd * r; cv.height = Hd * r; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
     const c = cv.getContext("2d");
@@ -31785,7 +32099,7 @@ window.addEventListener("keydown", (e) => {
     const cv = $("cvIn"), box = $("stageIn"), m = maskById($("inMask").value) || P.masks[0];
     if (!m || !box.clientWidth) return;
     IV.m = m;
-    const [W, H] = resOf(m), Wd = Math.max(300, box.clientWidth), Hd = Math.round(Math.min(260, Math.max(140, Wd * H / W + 30))), r = window.devicePixelRatio || 1;
+    const [W, H] = resOf(m), Wd = Math.max(300, box.clientWidth), Hd = box.closest(".cview") ? Math.max(160, box.clientHeight) : Math.round(Math.min(260, Math.max(140, Wd * H / W + 30))), r = window.devicePixelRatio || 1;
     cv.width = Wd * r; cv.height = Hd * r; cv.style.width = Wd + "px"; cv.style.height = Hd + "px";
     const c = cv.getContext("2d");
     c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, Wd, Hd);
@@ -31895,13 +32209,16 @@ window.addEventListener("keydown", (e) => {
       changed("pos");
     };
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", () => { inDrag = null; paintIn(); });
-    $("inMask").onchange = () => paintIn();
+    $("inMask").onchange = () => { const i = P.masks.findIndex((m) => m.id === $("inMask").value); if (i >= 0) curM = i; drawData(); paintIn(); drawSide(); };
   }
   // ---- авторазметка: движок «Срочного ТЗ» режет маски этого выхода; не влезает — добавляются выходы того же размера
   function autoMap(mode) {
     const o = curOut();
     let ids = [...new Set(o.place.filter((q) => q.on).map((q) => q.mask))].filter((id) => maskById(id));
     if (!ids.length) ids = P.masks.map((m) => m.id);
+    // 1.6.2: где маски лежали на выходе целиком — «По кабинетам» оставит каждый кабинет на его месте
+    const wholeAt = {};
+    for (const id of ids) { const q = o.place.find((p) => p.mask === id && !p.cut && p.on); if (q) wholeAt[id] = { x: q.x, y: q.y }; }
     for (const q of P.outs) q.place = q.place.filter((p) => !(ids.includes(p.mask) && (p.cut || q === o)));
     if (mode === "whole") {
       let x = 0;
@@ -31917,6 +32234,22 @@ window.addEventListener("keydown", (e) => {
       let n = P.outs.find((q) => q.autoOf === o.id && q.autoN === k);
       if (!n) { n = { id: uid(), name: o.name + "." + (k + 1), w: o.w, h: o.h, dev: "virtual", on: true, place: [], autoOf: o.id, autoN: k }; P.outs.splice(base + k, 0, n); }
       n.w = o.w; n.h = o.h; outs.push(n);
+    }
+    // 1.6.2: «По кабинетам». Движок ТЗ ставит кабинеты по их номерам, а номера идут снизу («1,1» — нижний левый) —
+    // ряды маски переворачивались. Влезают все маски на своих местах — каждый кабинет встаёт ровно на своё место
+    // (как в маске); не влезают — те же места выходов, но кабинеты по порядку: сверху вниз, слева направо.
+    if (mode === "cab") {
+      const fits = ids.every((id) => { const m = maskById(id), r = resOf(m), at = wholeAt[id] || (ids.length === 1 ? { x: 0, y: 0 } : null); return at && at.x >= 0 && at.y >= 0 && at.x + r[0] <= o.w && at.y + r[1] <= o.h; });
+      if (fits) {
+        for (const s of R.slices) { const m = P.masks[s.mask], at = m && (wholeAt[m.id] || { x: 0, y: 0 }); if (!at) continue; s.out = 0; s.rot = 0; s.fh = false; s.fv = false; s.x = at.x + s.sx; s.y = at.y + s.sy; }
+        R.outs = 1;
+      } else {
+        for (const mi of [...new Set(R.slices.map((s) => s.mask))]) {
+          const L = R.slices.filter((s) => s.mask === mi);
+          const spots = L.map((s) => ({ out: s.out, x: s.x, y: s.y, rot: s.rot, fh: s.fh, fv: s.fv })).sort((a, b) => a.out - b.out || a.y - b.y || a.x - b.x);
+          L.slice().sort((a, b) => a.sy - b.sy || a.sx - b.sx).forEach((s, j) => Object.assign(s, spots[j]));
+        }
+      }
     }
     for (const s of R.slices) {
       const m = P.masks[s.mask]; if (!m) continue;
@@ -32052,7 +32385,7 @@ window.addEventListener("keydown", (e) => {
         el("td", { text: m.name + " · " + resOf(m).join("×") }),
         el("td", {}, [sel(GENS.map((g) => [g.id, g.name]), m.gen, (e) => { m.gen = e.target.value; changed("gen"); })]),
         el("td", {}, [sel([["1", "маска"], ["0", "чёрный"]], m.bg ? "1" : "0", (e) => { m.bg = e.target.value === "1"; changed("gen"); })]),
-        el("td", {}, [el("input", { type: "text", value: m.text || "", placeholder: m.gen === "ticker" ? "текст бегущей строки" : "для «Бегущей строки»", style: "width:260px", on: { change: (e) => { m.text = e.target.value; changed("gen"); } } })])
+        el("td", { hidden: m.gen !== "ticker" }, [el("input", { type: "text", value: m.text || "", placeholder: "текст бегущей строки", style: "width:260px", on: { change: (e) => { m.text = e.target.value; changed("gen"); } } })])
       ]));
     });
     drawPv();
@@ -32062,7 +32395,8 @@ window.addEventListener("keydown", (e) => {
     const box = $("mgPv");
     box.textContent = "";
     P.outs.forEach((o) => {
-      const dpr = Math.min(3, window.devicePixelRatio || 1), k = Math.min(1, 560 / o.w, 300 / o.h), kd = Math.min(1, k * dpr);
+      // 1.7.0: просмотр — во всю рабочую область (два выхода — по два в ряд)
+      const BW = Math.max(320, (box.clientWidth || 1100) - 8), one = P.outs.length === 1, k = Math.min(1, (one ? BW * 0.75 : BW / 2 - 16) / o.w, (one ? innerHeight * 0.5 : innerHeight * 0.32) / o.h), dpr = Math.min(3, window.devicePixelRatio || 1), kd = Math.min(1, k * dpr);
       const cv = el("canvas", { width: Math.round(o.w * kd), height: Math.round(o.h * kd), style: "width:" + Math.round(o.w * k) + "px;height:" + Math.round(o.h * k) + "px" });
       pvCv[o.id] = { cv, k: kd };
       box.appendChild(el("figure", {}, [cv, el("figcaption", { text: o.name + " · " + o.w + "×" + o.h })]));
@@ -32101,6 +32435,7 @@ window.addEventListener("keydown", (e) => {
     $("pvHint").hidden = true;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
+    drawSideSoon();
   }
   function stop() {
     running = false;
@@ -32108,9 +32443,9 @@ window.addEventListener("keydown", (e) => {
     $("play").innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg> Старт'; $("play").className = "b go";
     $("state").textContent = "Остановлено"; $("state").className = "state";
     frames = {};
-    sendStreams(0, true); setTimeout(drawStreamState, 50);
+    sendStreams(0, true); setTimeout(drawStreamState, 50); idleStreams();
     for (const o of P.outs) { const x = wins[o.id]; if (x && !x.w.closed) { x.ctx.fillStyle = "#000"; x.ctx.fillRect(0, 0, x.cv.width, x.cv.height); } }
-    paintLay(); drawPv();
+    paintLay(); drawPv(); drawSideSoon();
   }
   function restartSoon() { clearTimeout(restartT); restartT = setTimeout(() => { if (running) { running = false; cancelAnimationFrame(raf); start(); } }, 250); }
   function compose(ctx, o, k) {
@@ -32146,21 +32481,193 @@ window.addEventListener("keydown", (e) => {
     }
   }
 
+
+  // ---- 1.9.0: ОДНО ОКНО (как Advanced Output в Resolume). Слева — маски и дерево выходов (у выхода — его маски и слайсы),
+  // в центре — один большой холст «Вход — маска / Выход», справа — свойства выбранного (маски, выхода, слайса).
+  // Старые разделы не удалены: их элементы с обработчиками переносятся сюда при запуске, остальное спрятано.
+  let view = "in", dragP = null;
+  // 1.9.5: ONE=false — вид вкладками, как 1.6 (код одного окна оставлен, но выключен)
+  const ONE = false;
+  const treeOpen = {};
+  // окна «Вход» и «Выход» — на всю оставшуюся высоту экрана (без прокрутки до них)
+  function fitTwin() {
+    const tw = document.querySelector(".twin"), mm = tw && tw.closest(".mgmain"); if (!tw || !mm || !mm.clientHeight) return;
+    const top = tw.getBoundingClientRect().top - mm.getBoundingClientRect().top + mm.scrollTop;
+    tw.style.height = Math.max(380, Math.min(900, mm.clientHeight - top - 14)) + "px";
+  }
+  function layoutTabs() {
+    $("mProj").hidden = true; // проект и экспорт — во вкладке «Данные», как в 1.6
+    let rq = 0;
+    window.addEventListener("resize", () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => { if (tab === "lay") { drawFields(); fitTwin(); paintIn(); paintLay(); } }); });
+  }
+  function layoutOne() {
+    const mv = (id, to) => { const e = $(id); if (e && to) to.appendChild(e); return e; };
+    mv("addMask", $("mAct")); mv("tzImport", $("mAct")); mv("tzIn", $("mAct"));
+    $("addMask").textContent = "+ маска"; $("addMask").className = "b sm"; $("tzImport").textContent = "из ТЗ"; $("tzImport").className = "b sm";
+    mv("addOut", $("oAct")); mv("addOutRes", $("oAct"));
+    $("addOut").textContent = "+ выход"; $("addOut").className = "b sm"; $("addOutRes").title = "Разрешение нового выхода";
+    for (const id of ["findScr", "identScr", "outsGo", "allOff"]) { const e = mv(id, $("oFoot")); if (e) e.classList.add("sm"); }
+    mv("inMask", $("cPick")); mv("layOut", $("cPick"));
+    mv("stageIn", $("viewIn")); mv("selBar", $("viewOut")); mv("stage", $("viewOut"));
+    mv("mCards", $("pMaskBody"));
+    const gl = $("guides").closest("label"); if (gl) $("pMaskBody").appendChild(el("div", { class: "pbtns" }, [gl]));
+    const mp = $("pMap"), r1 = el("div", { class: "pbtns" }), r2 = el("div", { class: "pbtns" });
+    for (const id of ["mapCab", "mapWhole"]) r1.appendChild($(id));
+    for (const id of ["layRow", "layCol"]) r2.appendChild($(id));
+    r2.appendChild($("snap").closest("label"));
+    mp.append(r1, el("div", { class: "pbtns" }, [$("mapInfo")]), r2, el("div", { class: "pbtns" }, [$("layInfo")]));
+    $("mapCab").textContent = "Нарезать по кабинетам"; $("mapWhole").textContent = "Маски целиком";
+    mv("saveMsg", $("statusBar"));
+    // генерация, цикл и кадры — в свойствах маски (шапка — только главное)
+    const fl = $("fps").closest("label"); if (fl) fl.hidden = true;
+    $("pGenAll").append($("dur"), el("span", { class: "unit", text: "кадров/с" }), $("fps"));
+    // меню «Проект» и «Экспорт» — кнопки старых разделов
+    const at = (b) => { const r = b.getBoundingClientRect(); return { preventDefault() {}, clientX: r.left, clientY: r.bottom + 4 }; };
+    const clk = (id) => () => $(id).click();
+    $("mProj").onclick = (e) => ctxMenu(at(e.currentTarget), [{ t: "Сохранить проект в файл", fn: clk("saveFile") }, { t: "Открыть проект…", fn: clk("openFile") }, { t: "Маски из проекта «Срочного ТЗ»…", fn: clk("tzImport") }, "-", { t: "Сохранить PNG выбранной маски", fn: clk("btnPNG") }, { t: "Все маски — PNG (ZIP)", fn: clk("btnAllPNG") }, { t: "Кадр выхода — PNG", fn: clk("btnOutPNG") }, "-", { t: "Новый проект", fn: async () => { if (await dlg("Новый проект?", "Сейчас откроется пустой проект: одна маска, один выход. Если текущий проект нужен — сначала «Файл → Сохранить проект в файл».", "Новый проект", "Отмена")) $("newProj")._go(); } }, { t: "Сбросить всё", danger: true, fn: async () => { if (await dlg("Сбросить всё?", "Все маски, выходы и раскладка удалятся, окна выходов закроются. Отменить можно кнопкой «Назад» вверху.", "Сбросить", "Отмена")) $("resetProj")._go(); } }, "-", { t: "Проверить обновления", fn: clk("updCheck") }]);
+    $("vIn").onclick = () => setView("in");
+    $("vBoth").onclick = () => setView("both");
+    $("vOut").onclick = () => setView("out");
+    // маска с выхода — обратно в список масок (убрать с выхода)
+    const ml = $("mList");
+    ml.addEventListener("dragover", (e) => { if (dragP) { e.preventDefault(); ml.classList.add("drop"); } });
+    ml.addEventListener("dragleave", () => ml.classList.remove("drop"));
+    ml.addEventListener("drop", (e) => { ml.classList.remove("drop"); if (!dragP) return; e.preventDefault(); backToPal(dragP.o, dragP.q); dragP = null; changed("pos"); });
+    window.addEventListener("resize", () => { if (showIn()) paintIn(); if (showOut()) paintLay(); });
+  }
+  // вид: "in" — вход (маска), "out" — выход, "both" — два окна сразу (вход сверху, выход снизу); запоминается
+  const showIn = () => !ONE || view !== "out", showOut = () => !ONE || view !== "in";
+  const goIn = () => setView(view === "both" ? "both" : "in"), goOut = () => setView(view === "both" ? "both" : "out");
+  function setView(v) {
+    if (!ONE) { requestAnimationFrame(() => { paintIn(); paintLay(); }); return; }
+    view = v; try { localStorage.setItem("maskgen.view", v); } catch (e) { /* нет хранилища */ }
+    for (const [id, k] of [["vIn", "in"], ["vBoth", "both"], ["vOut", "out"]]) $(id).setAttribute("aria-pressed", String(v === k));
+    $("viewIn").hidden = !showIn(); $("viewOut").hidden = !showOut();
+    $("inMask").hidden = !showIn(); $("layOut").hidden = !showOut();
+    $("one").classList.toggle("both", v === "both");
+    drawSide();
+    requestAnimationFrame(() => { if (showIn()) paintIn(); if (showOut()) paintLay(); });
+  }
+  const devTxt = (o) => o.dev === "display" ? (findScreen(o) ? "Дисплей " + (screens().indexOf(findScreen(o)) + 1) : "Дисплей — нет") : o.dev === "ndi" ? "NDI" : o.dev === "spout" ? "Spout" : "Виртуальный";
+  function drawSide() {
+    if (!ONE) return;
+    // маски
+    const L = $("mList"), pv = previews();
+    L.textContent = "";
+    P.masks.forEach((m, i) => {
+      const r = resOf(m), on = whereOn(m);
+      L.appendChild(el("div", { class: "li" + (showIn() && i === curM ? " sel" : ""), draggable: "true", title: (on.length ? "На выходе: " + on.join(", ") : "Ещё не на выходе") + " — перетащите на выход слева внизу или на холст «Выход»",
+        on: { click: () => { curM = i; $("inMask").value = m.id; goIn(); drawAll(); },
+          dragstart: (e) => { dragM = { id: m.id, fx: 0, fy: 0 }; e.dataTransfer.effectAllowed = "copy"; e.dataTransfer.setData("text/plain", "mask:" + m.id); },
+          dragend: () => { dragM = null; document.querySelectorAll(".drop,.over").forEach((x) => x.classList.remove("drop", "over")); } } },
+        [el("img", { src: pv[i] ? pv[i].url : "", alt: "" }), el("span", { class: "nm", text: m.name }), el("span", { class: "sub", text: r[0] + "×" + r[1] }), el("span", { class: "dot" + (on.length ? " on" : ""), title: on.length ? "на выходе" : "не на выходе" })]));
+    });
+    // выходы — справа списком (настройка выходов), слайсы выбранного выхода — слева под масками
+    const T = $("oTree"), sq = selPiece(), co = curOut();
+    T.textContent = "";
+    P.outs.forEach((o) => {
+      const [k] = outState(o), n = o.place.filter((q) => q.on && maskById(q.mask)).length;
+      const row = el("div", { class: "li out" + (showOut() && o.id === co.id ? " sel" : ""), title: "Щелчок — открыть выход; сюда можно перетащить маску или слайс",
+        on: { click: () => { layId = o.id; selId = null; goOut(); drawAll(); } } },
+        [el("span", { class: "dot " + k }), el("span", { class: "nm" }, [el("b", { text: o.name }), el("span", { class: "dev", text: " · " + devTxt(o) })]), el("span", { class: "sub", text: o.w + "×" + o.h + (n ? " · " + n : "") })]);
+      treeDrop(row, o);
+      T.appendChild(row);
+    });
+    const S = $("sList"), items = co.place.filter((q) => q.on && maskById(q.mask));
+    $("sHead").textContent = "Слайсы · " + co.name;
+    S.textContent = "";
+    if (!items.length) S.appendChild(el("p", { class: "hint", style: "padding:8px", text: "На выходе пусто. Перетащите сюда маску из списка выше — или протяните мышью по маске на «Входе»." }));
+    for (const q of items) {
+      const m = maskById(q.mask);
+      S.appendChild(el("div", { class: "li kid" + (showOut() && sq === q ? " sel" : ""), draggable: "true", title: "Щелчок — выбрать; перетащите на другой выход справа или обратно в «Маски»",
+        on: { click: () => { layId = co.id; selId = pid(q); goOut(); drawAll(); },
+          dragstart: (e) => { dragP = { o: co, q }; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "piece"); },
+          dragend: () => { dragP = null; document.querySelectorAll(".drop").forEach((x) => x.classList.remove("drop")); } } },
+        [el("span", { class: "nm", text: (q.cut ? "▫ " : "▭ ") + qName(q, m) }), el("span", { class: "sub", text: q.x + "," + q.y })]));
+    }
+    if (!S.dataset.dz) { S.dataset.dz = 1; S.addEventListener("dragover", (e) => { if (dragM) { e.preventDefault(); S.classList.add("drop"); } }); S.addEventListener("dragleave", () => S.classList.remove("drop"));
+      S.addEventListener("drop", (e) => { S.classList.remove("drop"); if (!dragM) return; e.preventDefault(); const o = curOut(), m = maskById(dragM.id); dragM = null; if (!m) return; const q = placeOf(o, m), r = resOf(m), [x, y] = freeSpot(o, r[0], r[1], q); q.on = true; q.x = x; q.y = y; selId = pid(q); changed("pos"); goOut(); }); }
+    drawProps();
+    // три шага для монтажника: что уже сделано
+    const used = P.outs.some((q) => q.on && q.place.some((x) => x.on && maskById(x.mask)));
+    const st = [["1", "Маска", P.masks.length > 0], ["2", "На выход", used], ["3", "Старт", running]];
+    $("cSteps").textContent = "";
+    st.forEach(([n, t, ok], k) => { $("cSteps").append(el("span", { class: "stp1" + (ok ? " ok" : "") }, [el("b", { text: ok ? "✓" : n }), " " + t]), k < 2 ? el("span", { class: "arr", text: "→" }) : ""); });
+    // строка над холстом
+    const o = curOut();
+    $("cInfo").textContent = view !== "out" ? "Протяните мышью по маске — слайс встанет на выход «" + o.name + "»" : o.name + " · " + devTxt(o) + " · " + o.w + "×" + o.h;
+  }
+  // бросили маску (из списка) или слайс (из дерева) на выход
+  function treeDrop(row, o) {
+    row.addEventListener("dragover", (e) => { if (!dragM && !(dragP && dragP.o !== o)) return; e.preventDefault(); row.classList.add("drop"); });
+    row.addEventListener("dragleave", () => row.classList.remove("drop"));
+    row.addEventListener("drop", (e) => {
+      row.classList.remove("drop"); e.preventDefault();
+      if (dragM) {
+        const m = maskById(dragM.id); dragM = null; if (!m) return;
+        const q = placeOf(o, m), r = resOf(m), [x, y] = freeSpot(o, r[0], r[1], q);
+        q.on = true; q.x = x; q.y = y; layId = o.id; selId = pid(q); changed("pos"); goOut(); return;
+      }
+      if (dragP && dragP.o !== o) {
+        const { o: from, q } = dragP; dragP = null;
+        const m = maskById(q.mask), sz = pieceSize(q, m), [x, y] = freeSpot(o, sz[0], sz[1]);
+        movePieceAt(from, q, o, x, y, 0, 0); changed("pos"); goOut();
+      }
+    });
+  }
+  function prRow(label, kids) { return el("div", { class: "pr" }, [el("label", { text: label }), el("div", { class: "ctl" }, kids)]); }
+  function drawProps() {
+    if (!ONE) return;
+    const sq = showOut() ? selPiece() : null;
+    $("pMask").hidden = !P.masks.length; $("pOut").hidden = !showOut(); $("pPiece").hidden = !sq;
+    // маска: карточка (кабинет, размер) — её рисует drawData; генерация маски
+    const m = P.masks[curM];
+    if (m) {
+      $("pMaskH").textContent = (isExtra(m) ? (m.kind === "field" ? "Общее поле" : "Нарезка") : "Маска") + " · " + m.name;
+      const G = $("pGen"); G.textContent = "";
+      if (!GENS.some((g) => g.id === m.gen)) m.gen = "pacman";
+      G.append(
+        prRow("Генерация", [sel(GENS.map((g) => [g.id, g.name]), m.gen, (e) => { m.gen = e.target.value; changed("gen"); })]),
+        ...(P.masks.length > 1 ? [el("div", { class: "pbtns" }, [el("button", { class: "b sm", text: "Эту генерацию — всем маскам", on: { click: () => { P.masks.forEach((q) => { q.gen = m.gen; }); changed("gen"); } } })])] : []),
+        prRow("Фон", [sel([["1", "маска"], ["0", "чёрный"]], m.bg ? "1" : "0", (e) => { m.bg = e.target.value === "1"; changed("gen"); })]),
+        ...(m.gen === "ticker" ? [prRow("Текст строки", [el("input", { type: "text", value: m.text || "", placeholder: "текст бегущей строки", style: "width:100%", on: { change: (e) => { m.text = e.target.value; changed("gen"); } } })])] : []));
+    }
+    // выход: те же элементы, что в таблице выходов
+    const o = curOut(), i = P.outs.indexOf(o), c = outCells(o, i), kids = (td) => [...td.childNodes];
+    const B = $("pOutBody"); B.textContent = "";
+    B.append(prRow("Имя", kids(c[1])), prRow("Вывод", kids(c[0]).concat(kids(c[5]))), prRow("Устройство", kids(c[2])), prRow("Разрешение", kids(c[3])), prRow("Состояние", kids(c[4])));
+    const ni = c[1].querySelector("input"); if (ni) ni.style.width = "100%";
+    // слайс / маска на выходе
+    if (sq) {
+      const mm = maskById(sq.mask), src = pieceSrc(sq, mm), PB = $("pPieceBody");
+      $("pPieceH").textContent = (sq.cut ? "Слайс · " : "Маска на выходе · ") + qName(sq, mm);
+      PB.textContent = "";
+      PB.append(
+        prRow("Маска", [el("span", { text: mm.name })]),
+        prRow("Участок", [el("span", { class: "res", text: src[2] + "×" + src[3] + (sq.cut ? " с " + src[0] + "," + src[1] : " целиком") })]),
+        prRow("X, Y", [num(sq.x, -16384, 16384, (v) => { sq.x = v; changed("pos"); }), el("span", { class: "unit", text: "," }), num(sq.y, -16384, 16384, (v) => { sq.y = v; changed("pos"); })]),
+        prRow("Поворот", [el("button", { class: "b sm", text: "↻ 90°", on: { click: () => { ensureCut(sq, mm); sq.rot = ((sq.rot || 0) + 90) % 360; changed("pos"); } } }), el("button", { class: "b sm", text: "⇋", title: "Отразить по горизонтали", on: { click: () => { ensureCut(sq, mm); sq.fh = !sq.fh; changed("pos"); } } }), el("button", { class: "b sm", text: "⇵", title: "Отразить по вертикали", on: { click: () => { ensureCut(sq, mm); sq.fv = !sq.fv; changed("pos"); } } })]),
+        ...(P.outs.length > 1 ? [prRow("Перенести", [sel([["", "на выход…"]].concat(P.outs.filter((t) => t !== o).map((t) => [t.id, t.name])), "", (e) => { const t = P.outs.find((x) => x.id === e.target.value); if (t) { const sz = pieceSize(sq, mm), [x, y] = freeSpot(t, sz[0], sz[1]); movePieceAt(o, sq, t, x, y, 0, 0); changed("pos"); } })])] : []),
+        el("div", { class: "pbtns" }, [el("button", { class: "b sm", text: "в 0, 0", on: { click: () => { sq.x = 0; sq.y = 0; changed("pos"); } } }), el("button", { class: "b sm", text: "Дублировать", on: { click: () => dupPiece(o, sq) } }), el("button", { class: "b sm dng", text: sq.cut ? "Убрать слайс" : "Убрать с выхода", on: { click: () => delPiece(o, sq) } })]));
+    }
+    if (typeof drawStreamState === "function") drawStreamState();
+  }
+
   // ---- общее
   let tab = "data";
   function drawAll() {
-    if (tab === "data") drawData();
-    if (tab === "outs") drawOuts();
-    if (tab === "lay") drawLay();
-    if (tab === "gen") drawGen();
+    // 1.9.0: одно окно — рисуется всё (старые разделы спрятаны, но их таблицы нужны свойствам и самотесту)
+    drawData(); drawOuts(); drawGen(); drawLay(); drawSide();
   }
   function setTab(t) {
     tab = t;
     document.querySelectorAll("nav [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
     document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== t; });
+    if (!ONE && t === "lay") { drawFields(); fitTwin(); }
     drawAll();
   }
   function wire() {
+    if (ONE) layoutOne(); else layoutTabs();
     document.querySelectorAll("nav [data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
     $("fps").value = String(P.fps);
     $("fps").onchange = (e) => { P.fps = +e.target.value; changed("gen"); };
@@ -32189,24 +32696,34 @@ window.addEventListener("keydown", (e) => {
       let R;
       try { R = A.readTZ(await f.text()); } catch (x) { dirty = true; saveMsg("Не открылось: " + (x && x.message || x), true); return; }
       dirty = true; // движок прочитал проект ТЗ — свою сборку перестроим
+      // 1.6.2: только LED-маски (как есть: цвета, подписи, фигура), общие поля и нарезки; остальное не берём
+      const idOf = {}, gen0 = (P.masks[0] && P.masks[0].gen) || "pacman";
       const list = R.masks.map((t) => {
-        const m = { id: uid(), name: String(t.name || "screen").slice(0, 80), cab: "", cols: 1, rows: 1, gen: (P.masks[0] && P.masks[0].gen) || "pacman", bg: true, text: "" };
-        const c = t.led && CAT.find((q) => q.name === t.cab);
-        if (c && c.wpx === t.wpx && (c.hpx === t.hpx || (/сетка/i.test(c.name) && Math.round(c.hpx / 2) === t.hpx))) { m.cab = c.name; m.real = c.hpx !== t.hpx; m.cols = t.cols; m.rows = t.rows; }
-        else if (t.led) { m.cab = CUSTOM; m.wpx = t.wpx; m.hpx = t.hpx; m.cols = t.cols; m.rows = t.rows; }
-        else { m.cab = CUSTOM; m.wpx = t.w; m.hpx = t.h; m.cols = 1; m.rows = 1; }
+        const m = { id: uid(), name: String(t.name || "screen").slice(0, 80), cab: "", cols: t.cols, rows: t.rows, gen: gen0, bg: true, text: "", tz: t.st };
+        idOf[t.uid] = m.id;
+        const c = CAT.find((q) => q.name === t.cab);
+        if (c && c.wpx === t.wpx && (c.hpx === t.hpx || (/сетка/i.test(c.name) && Math.round(c.hpx / 2) === t.hpx))) { m.cab = c.name; m.real = c.hpx !== t.hpx; }
+        else { m.cab = CUSTOM; m.wpx = t.wpx; m.hpx = t.hpx; }
         return m;
       });
-      const other = R.masks.filter((t) => !t.led).length, shaped = R.masks.filter((t) => t.shape).length;
-      const note = (other ? "\nПроекция, ТВ и другие не-LED маски (" + other + ") встанут одним прямоугольником в своё разрешение." : "") + (shaped ? "\nУ фигурных экранов (" + shaped + ") погашенные кабинеты не переносятся — маска будет прямоугольной." : "");
-      const v = await dlg("Маски из проекта ТЗ", "«" + f.name + "»: масок " + list.length + " — " + list.map((m) => m.name).slice(0, 8).join(", ") + (list.length > 8 ? "…" : "") + "." + note + "\n\nЗаменить маски Генератора или добавить к ним?", "Заменить", "Отмена", [["Добавить", "add"]]);
+      for (const F of R.fields) {
+        const f = F.f; f.items = f.items.map((it) => Object.assign({}, it, { uid: idOf[it.uid] })).filter((it) => it.uid);
+        list.push({ id: uid(), kind: "field", name: String(F.name || "Общее поле").slice(0, 80), f, w: F.w, h: F.h, cols: 1, rows: 1, gen: gen0, bg: true, text: "" });
+      }
+      for (const C of R.cuts) {
+        const c = C.c; c.uid = idOf[c.uid]; if (!c.uid) continue;
+        list.push({ id: uid(), kind: "cut", name: String(C.name || "Нарезка").slice(0, 80), c, w: C.w, h: C.h, cols: 1, rows: 1, gen: gen0, bg: true, text: "" });
+      }
+      if (!list.length) { saveMsg("В проекте ТЗ нет LED-масок — Генератор масок только для диодных экранов.", true); return; }
+      const nm = R.masks.length, nf = R.fields.length, nc = list.filter((m) => m.kind === "cut").length;
+      const what = "масок " + nm + (nf ? ", общих полей " + nf : "") + (nc ? ", нарезок " + nc : "");
+      const note = R.skipped ? "\nНе LED (проекция, ТВ, волюметрик и др.) — " + R.skipped + " — не берём: Генератор масок для диодных экранов." : "";
+      const v = await dlg("Маски из проекта ТЗ", "«" + f.name + "»: " + what + " — " + list.map((m) => m.name).slice(0, 8).join(", ") + (list.length > 8 ? "…" : "") + "." + note + "\n\nЗаменить маски Генератора или добавить к ним?", "Заменить", "Отмена", [["Добавить", "add"]]);
       if (!v) return;
-      if (v === true) {
-        const keep = new Set(); P.masks = list;
-        P.outs.forEach((o) => { o.place = o.place.filter((q) => keep.has(q.mask)); });
-      } else P.masks.push(...list);
-      curM = 0; changed();
-      saveMsg("Маски из проекта ТЗ: " + list.length + ". Положите их на выходы в «Раскладке» — перетащите мышью.");
+      if (v === true) { P.masks = list; P.outs.forEach((o) => { o.place = []; }); }
+      else P.masks.push(...list);
+      curM = 0; dirty = true; changed();
+      saveMsg("Из проекта ТЗ: " + what + ". Положите их на выходы в «Раскладке» — перетащите мышью.");
     };
     $("addMask").onclick = () => { const m = { id: uid(), name: "screen " + (P.masks.length + 1), cab: P.masks.length ? P.masks[P.masks.length - 1].cab : "", wpx: P.masks.length ? P.masks[P.masks.length - 1].wpx : 0, hpx: P.masks.length ? P.masks[P.masks.length - 1].hpx : 0, real: P.masks.length ? P.masks[P.masks.length - 1].real : true, cols: 10, rows: 5, gen: "pacman", bg: true, text: "" }; P.masks.push(m); changed(); };
     { const s = $("addOutRes"); stdOpts().forEach(([v, x]) => s.appendChild(el("option", { value: v, text: x }))); s.value = "1920x1080"; }
@@ -32247,6 +32764,8 @@ window.addEventListener("keydown", (e) => {
     };
     arm($("newProj"), "Точно новый?", () => reset("Новый проект"));
     arm($("resetProj"), "Точно сбросить?", () => reset("Сброшено"));
+    // 1.9.3: меню «Файл» — подтверждение обычным окном (скрытые кнопки «Точно?» из меню не видны)
+    $("newProj")._go = () => reset("Новый проект"); $("resetProj")._go = () => reset("Сброшено");
     $("saveFile").onclick = async () => {
       const name = "generator-masok.maskgen", blob = new Blob([JSON.stringify(P, null, 1)], { type: "application/json" });
       if (window.showSaveFilePicker) {
@@ -32280,7 +32799,7 @@ window.addEventListener("keydown", (e) => {
     else sync(false);
   }
   // ---- 1.1.0: ОБНОВЛЕНИЕ — последний выпуск на GitHub; программа для Windows обновляется сама
-  const MG_VERSION = "1.6.1", MG_REPO = "slavahoh1976-ops/generator-masok";
+  const MG_VERSION = "1.9.5", MG_REPO = "slavahoh1976-ops/generator-masok";
   const vNum = (v) => String(v || "").replace(/^v/i, "").split(".").map((x) => parseInt(x, 10) || 0);
   const newer = (a, b) => { const x = vNum(a), y = vNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
   // ---- 1.5.2: ОБНОВЛЕНИЕ, как в «Срочном ТЗ»: кнопка версии вверху (мигает, если вышла новая), проверка при запуске,
@@ -32333,7 +32852,7 @@ window.addEventListener("keydown", (e) => {
     runUpdate();
   }
   async function checkUpdate(manual) {
-    updLast = 0;
+    updLast = 0; if (manual) saveMsg("Проверяю обновления…");
     try { updInfo = await fetchUpd(); } catch (e) { if (manual) saveMsg("Не удалось проверить обновления: " + (e && e.message || e), true); return; }
     verUi();
     if (!updInfo) { if (manual) saveMsg("Установлена последняя версия — " + MG_VERSION + "."); return; }
@@ -32378,7 +32897,8 @@ window.addEventListener("keydown", (e) => {
     wire();
     histReset();
     $("boot").hidden = true;
-    setTab("data");
+    let v0 = "in"; try { v0 = localStorage.getItem("maskgen.view") || "in"; } catch (e) { /* нет хранилища */ }
+    setTab("data"); setView(["in", "out", "both"].includes(v0) ? v0 : "in");
   }
   boot();
 })();
