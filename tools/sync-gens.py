@@ -46,6 +46,11 @@ def tz_block(tz):
 
 
 def main():
+    for f in (sys.stdout, sys.stderr):  # консоль Windows (cp1252) не печатает русский — пишем в UTF-8
+        try:
+            f.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 1:
         sys.exit(__doc__)
