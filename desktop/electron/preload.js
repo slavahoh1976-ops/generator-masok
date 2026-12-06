@@ -47,7 +47,8 @@ const STREAM = {
     ST.senders.set(id, s);
     return id;
   },
-  // отправить кадр RGBA; пока прошлый кадр NDI не ушёл — кадр пропускается (без очереди и задержки)
+  // отправить кадр RGBA; пока прошлый кадр NDI не ушёл — кадр пропускается (без очереди и задержки).
+  // 1.9.6: NDI — как RGBX (без прозрачности): маска непрозрачная, а прозрачность NDI кодирует отдельно — лишняя работа
   send(id, px, w, h, fps) {
     const s = ST.senders.get(id);
     if (!s || !s.h) return false;
@@ -56,7 +57,7 @@ const STREAM = {
       if (s.busy) return false;
       s.busy = true;
       const M = ST.ndi;
-      s.h.video({ xres: w, yres: h, frameRateN: Math.round((fps || 50) * 1000), frameRateD: 1000, fourCC: M.FOURCC_RGBA, pictureAspectRatio: w / h,
+      s.h.video({ xres: w, yres: h, frameRateN: Math.round((fps || 50) * 1000), frameRateD: 1000, fourCC: M.FOURCC_RGBX !== undefined ? M.FOURCC_RGBX : M.FOURCC_RGBA, pictureAspectRatio: w / h,
         frameFormatType: M.FORMAT_TYPE_PROGRESSIVE, lineStrideBytes: w * 4, data: Buffer.from(px.buffer, px.byteOffset, px.byteLength) })
         .then(() => { s.frames++; s.busy = false; }, (e) => { s.err = String(e && e.message || e); s.busy = false; });
       return true;
@@ -76,7 +77,7 @@ const STREAM = {
   all: () => [...ST.senders.keys()].map((id) => Object.assign({ id }, STREAM.stats(id)))
 };
 window.MG_NATIVE = {
-  platform: "windows",
+  platform: process.platform === "darwin" ? "mac" : "windows",
   place: (name, b) => ipcRenderer.send("mg-place", String(name), { x: b.x | 0, y: b.y | 0, width: b.width | 0, height: b.height | 0 }),
   identify: () => ipcRenderer.send("mg-identify"),
   // 1.2.0: NDI и Spout — видеопотоки выходов для Resolume и других программ

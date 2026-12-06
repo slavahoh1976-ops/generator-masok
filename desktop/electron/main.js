@@ -14,8 +14,9 @@ const PRELOAD = path.join(__dirname, "preload.js");
 const ICON = path.join(__dirname, "build", "icon.png");
 const MAC = process.platform === "darwin";
 
-// одна копия программы: второй запуск поднимает уже открытое окно
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+// одна копия программы: второй запуск поднимает уже открытое окно (1.9.6: и сам ничего не открывает — раньше мелькало окно)
+const FIRST = app.requestSingleInstanceLock();
+if (!FIRST) app.quit();
 
 let main = null;
 const outs = new Map(); // имя окна выхода (maskgen_…) → BrowserWindow
@@ -159,7 +160,7 @@ function selftest(dir) {
       out.displays = displaysForPage().map((d) => d.label + " " + d.width + "x" + d.height + " @" + d.devicePixelRatio);
       out.masks = await js("[...document.querySelectorAll('#thumbs figcaption')].map(x => x.textContent)");
       // вывод на дисплей, как у Resolume: устройство «Дисплей 1» → окно без рамки ровно по дисплею, поверх всего
-      await js("(() => { const t = document.querySelector('nav [data-tab=outs]'); if (t) t.click(); })()"); // 1.9.0: вкладок нет — одно окно
+      await js("(() => { const t = document.querySelector('nav [data-tab=outs]'); if (t) t.click(); })()");
       await new Promise((r) => setTimeout(r, 500));
       await js("(() => { const s = document.querySelector('#tOuts tbody tr select'); s.value = 's0'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
       await new Promise((r) => setTimeout(r, 2500));
@@ -338,6 +339,7 @@ ipcMain.handle("mg-displays", () => displaysForPage());
 app.on("second-instance", () => { if (main) { if (main.isMinimized()) main.restore(); main.focus(); } });
 
 app.whenReady().then(() => {
+  if (!FIRST) return;
   // Windows — без меню; Mac — обычное меню программы (⌘Q, правка: копировать / вставить, окно)
   // 1.5.1: «Отменить / Повторить» — шаги программы (50); в поле ввода — обычная отмена текста
   const mgUndo = (w, d) => { const wc = w && w.webContents; if (!wc) return; wc.executeJavaScript("window.MG_UNDO ? window.MG_UNDO(" + d + ") : false").then((ok) => { if (!ok) (d < 0 ? wc.undo() : wc.redo()); }).catch(() => (d < 0 ? wc.undo() : wc.redo())); };

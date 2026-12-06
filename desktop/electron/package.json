@@ -20,6 +20,10 @@
     "appId": "io.github.slavahoh1976-ops.generator-masok",
     "productName": "Генератор масок",
     "copyright": "© 2026 Khokhryakov Viatcheslav, Nikonov Konstantin",
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ],
     "directories": {
       "output": "dist",
       "buildResources": "build"

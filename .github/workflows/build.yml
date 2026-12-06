@@ -29,6 +29,17 @@ jobs:
         with:
           node-version: "20"
 
+      # генерации всегда те же, что в «Срочном ТЗ»: перед сборкой берутся из него (репозиторий -tz, ветка main)
+      - name: Генерации из «Срочного ТЗ»
+        shell: bash
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          PY=$(command -v python || command -v python3)
+          "$PY" tools/sync-gens.py tzsrc
+          "$PY" tools/sync-gens.py tzsrc --check
+          rm -rf tzsrc
+
       - name: Версия и программа
         shell: pwsh
         run: |
@@ -141,6 +152,17 @@ jobs:
         with:
           node-version: "20"
 
+      # генерации всегда те же, что в «Срочном ТЗ»: перед сборкой берутся из него (репозиторий -tz, ветка main)
+      - name: Генерации из «Срочного ТЗ»
+        shell: bash
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          PY=$(command -v python || command -v python3)
+          "$PY" tools/sync-gens.py tzsrc
+          "$PY" tools/sync-gens.py tzsrc --check
+          rm -rf tzsrc
+
       - name: Версия и программа
         run: |
           VER=$(tr -d ' \r\n' < VERSION); echo "VER=$VER" >> "$GITHUB_ENV"
@@ -211,6 +233,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: art
+
+      # генерации всегда те же, что в «Срочном ТЗ»: перед сборкой берутся из него (репозиторий -tz, ветка main)
+      - name: Генерации из «Срочного ТЗ»
+        shell: bash
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          PY=$(command -v python || command -v python3)
+          "$PY" tools/sync-gens.py tzsrc
+          "$PY" tools/sync-gens.py tzsrc --check
+          rm -rf tzsrc
 
       - name: Общий архив (все версии + исходники)
         run: |
