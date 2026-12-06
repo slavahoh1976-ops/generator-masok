@@ -33,8 +33,9 @@ jobs:
       - name: Генерации из «Срочного ТЗ»
         shell: bash
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
-          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          # без подмены концов строк (Windows) — код генераций байт в байт как в ТЗ; пути без «/» в начале — Git Bash на Windows их подменяет
+          git -c core.autocrlf=false clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc -c core.autocrlf=false sparse-checkout set --no-cone src/VERSION src/web-src/js/app/
           PY=$(command -v python || command -v python3)
           "$PY" tools/sync-gens.py tzsrc
           "$PY" tools/sync-gens.py tzsrc --check
@@ -156,8 +157,9 @@ jobs:
       - name: Генерации из «Срочного ТЗ»
         shell: bash
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
-          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          # без подмены концов строк (Windows) — код генераций байт в байт как в ТЗ; пути без «/» в начале — Git Bash на Windows их подменяет
+          git -c core.autocrlf=false clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc -c core.autocrlf=false sparse-checkout set --no-cone src/VERSION src/web-src/js/app/
           PY=$(command -v python || command -v python3)
           "$PY" tools/sync-gens.py tzsrc
           "$PY" tools/sync-gens.py tzsrc --check
@@ -238,8 +240,9 @@ jobs:
       - name: Генерации из «Срочного ТЗ»
         shell: bash
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
-          git -C tzsrc sparse-checkout set --no-cone /src/VERSION /src/web-src/js/app/
+          # без подмены концов строк (Windows) — код генераций байт в байт как в ТЗ; пути без «/» в начале — Git Bash на Windows их подменяет
+          git -c core.autocrlf=false clone --depth 1 --filter=blob:none --sparse https://github.com/slavahoh1976-ops/-tz tzsrc
+          git -C tzsrc -c core.autocrlf=false sparse-checkout set --no-cone src/VERSION src/web-src/js/app/
           PY=$(command -v python || command -v python3)
           "$PY" tools/sync-gens.py tzsrc
           "$PY" tools/sync-gens.py tzsrc --check
